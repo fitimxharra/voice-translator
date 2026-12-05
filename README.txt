@@ -1,0 +1,9 @@
+VOICE TRANSLATOR 3.0 — 10 gjuhë
+1. Ngarko të gjithë skedarët në një folder në Hostinger, me HTTPS. Zëvendëso edhe sw.js.
+2. Hape adresën HTTPS direkt në Chrome në Android (jo content:// nga Downloads).
+3. Prek Allow microphone / Lejo mikrofonin. Lejo qasjen në dritaren e Chrome.
+4. Nëse leja është bllokuar më herët, ndrysho lejet e aplikacionit Chrome dhe të faqes, pastaj provo sërish. Kontrollo Microphone access në Quick Settings.
+5. Prek njërën prej dy gjuhëve për të folur. Teksti përkthehet automatikisht kur shfletuesi e njeh zërin.
+6. Instalo nga menuja e Chrome. Nëse versioni i vjetër vazhdon të shfaqet, rihape faqen online; nëse duhet, pastro cache/site data dhe instalo përsëri.
+
+Leja nuk mund të detyrohet nga HTML. Njohja e zërit dhe leximi varen nga mbështetja e shfletuesit dhe gjuhët e pajisjes. Përkthimi online përdor MyMemory dhe ka kufizime; mos dërgo të dhëna konfidenciale. Frazat e integruara punojnë offline. Testimi në Android është i nevojshëm.
