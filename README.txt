@@ -10,3 +10,6 @@ Leja nuk mund të detyrohet nga HTML. Njohja e zërit dhe leximi varen nga mbës
 
 
 v3.1 — Voice & accent: choose actual voices per target language, remember preferences, preview voice, and avoid mismatched-language fallback. Available accents depend on the device/browser speech engine. Cache updated for PWA upgrades.
+
+
+v3.2 — Speech volume control (100% by default), media-volume guidance, microphone opening and listening animations, sound activity indication, and automatic reset after stop/result/error. Device media volume remains under Android control.
