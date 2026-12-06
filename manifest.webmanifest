@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Voice Translator – 10 languages",
+  "name": "Voice Translator – 13 languages",
   "short_name": "Voice Translator",
-  "description": "Two-way voice and text translator for 10 languages",
+  "description": "Two-way voice and text translator for 13 languages",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

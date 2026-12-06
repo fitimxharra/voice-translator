@@ -16,3 +16,6 @@ v3.2 — Speech volume control (100% by default), media-volume guidance, microph
 
 
 v3.3 — Professional mobile-first interface, navy/cobalt and teal palette, compact language and microphone controls, clear source/result panels, collapsible voice settings and improved focus visibility. Translation and voice scripts unchanged.
+
+
+v3.4 — Added Italian (it-IT), Croatian (hr-HR), and Greek (el-GR). 13 languages, 156 directional language pairs, eight common offline phrases in all languages, native-locale recognition and device voice selection. Existing Albanian–Turkish offline phrase set, v3.3 UI, microphone animation and volume controls retained. Actual online service and device voice availability may vary.
