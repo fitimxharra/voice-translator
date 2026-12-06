@@ -19,3 +19,6 @@ v3.3 — Professional mobile-first interface, navy/cobalt and teal palette, comp
 
 
 v3.4 — Added Italian (it-IT), Croatian (hr-HR), and Greek (el-GR). 13 languages, 156 directional language pairs, eight common offline phrases in all languages, native-locale recognition and device voice selection. Existing Albanian–Turkish offline phrase set, v3.3 UI, microphone animation and volume controls retained. Actual online service and device voice availability may vary.
+
+
+v3.5 — Live interim speech-to-text in the source field, final transcript auto-translation, graceful microphone stop, preserved partial text on recognition failure, actionable error messages and keyboard dictation fallback. Browser/device speech recognition remains required.
