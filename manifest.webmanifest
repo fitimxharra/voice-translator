@@ -1,1 +1,25 @@
-{"id": "./", "name": "Voice Translator \u2013 10 languages", "short_name": "Voice Translator", "description": "Two-way voice and text translator for 10 languages", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#f0f4f1", "theme_color": "#142c2b", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+{
+  "id": "./",
+  "name": "Voice Translator – 10 languages",
+  "short_name": "Voice Translator",
+  "description": "Two-way voice and text translator for 10 languages",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#f3f6fa",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

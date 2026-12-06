@@ -13,3 +13,6 @@ v3.1 — Voice & accent: choose actual voices per target language, remember pref
 
 
 v3.2 — Speech volume control (100% by default), media-volume guidance, microphone opening and listening animations, sound activity indication, and automatic reset after stop/result/error. Device media volume remains under Android control.
+
+
+v3.3 — Professional mobile-first interface, navy/cobalt and teal palette, compact language and microphone controls, clear source/result panels, collapsible voice settings and improved focus visibility. Translation and voice scripts unchanged.
