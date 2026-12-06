@@ -22,3 +22,6 @@ v3.4 — Added Italian (it-IT), Croatian (hr-HR), and Greek (el-GR). 13 language
 
 
 v3.5 — Live interim speech-to-text in the source field, final transcript auto-translation, graceful microphone stop, preserved partial text on recognition failure, actionable error messages and keyboard dictation fallback. Browser/device speech recognition remains required.
+
+
+v3.6 — If the browser does not expose a matching speech synthesis voice, request the target locale from the system without explicitly choosing an unrelated voice. Keep manual voice testing enabled; provide Samsung voice data setup instructions and playback error feedback. Actual locale playback depends on device support and may fall back to another accent.
