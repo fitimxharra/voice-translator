@@ -7,3 +7,6 @@ VOICE TRANSLATOR 3.0 — 10 gjuhë
 6. Instalo nga menuja e Chrome. Nëse versioni i vjetër vazhdon të shfaqet, rihape faqen online; nëse duhet, pastro cache/site data dhe instalo përsëri.
 
 Leja nuk mund të detyrohet nga HTML. Njohja e zërit dhe leximi varen nga mbështetja e shfletuesit dhe gjuhët e pajisjes. Përkthimi online përdor MyMemory dhe ka kufizime; mos dërgo të dhëna konfidenciale. Frazat e integruara punojnë offline. Testimi në Android është i nevojshëm.
+
+
+v3.1 — Voice & accent: choose actual voices per target language, remember preferences, preview voice, and avoid mismatched-language fallback. Available accents depend on the device/browser speech engine. Cache updated for PWA upgrades.
