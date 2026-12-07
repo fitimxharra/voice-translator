@@ -43,3 +43,6 @@ v5.1 — Online input limit raised to 5,000 Unicode characters per job using seq
 
 
 v6.0 — Face-to-Face two-way rotated mobile view and desktop split; Smart Reply phrase templates (13 languages) with context and tone, optional browser-local LanguageModel suggestions and rewriting; back-translation verification; session extracts and optional AI summary; local exact-match bilingual dictionary; QR Room (experimental PeerJS Cloud signaling, WebRTC data, random invite token, host approval). Room and AI may be unsupported depending on device/network; no paid backend. No guarantee of medical accuracy or provider availability. Static JS syntax and DOM reference checks completed; real browser/network testing pending.
+
+
+v6.1 — Albanian preference sq-AL before sq-XK; experimental dedicated Edon (sq_AL) Piper local voice when no native Albanian (Albania) voice is available or selected explicitly. Strict same-language native voices across 13 languages; no foreign-language system fallback. Device voice audit, stop playback, long-text segmentation. Model and runtime downloaded on demand; mobile audio may require a tap. Actual inference and pronunciation require device testing.
