@@ -49,3 +49,6 @@ v6.1 — Albanian preference sq-AL before sq-XK; experimental dedicated Edon (sq
 
 
 v6.2 — Simple default translator screen; QR Room, Face-to-Face and camera one tap away. Other features and settings grouped in More; native and local Albanian voice automatic selection retained. Voice playback progress and Stop are on the result screen; microphone permission troubleshooting shown only when needed. If system speech recognition is absent, use local recognition when supported. All previous features retained. Syntax and DOM IDs checked; physical device testing pending.
+
+
+v7.0 — 100 selectable text-translation languages (provider availability varies; MyMemory ISO/RFC locale codes), searchable flag language pickers on phones and desktops, safe partial support for OCR and local speech; existing 13-language offline phrasebook preserved. QR Room v2: up to six participants using host-relayed WebRTC text messages, recipient-side translation, invitation sharing, 10-minute initial invitation, review-before-send speech dictation, optional incoming text-to-speech and per-message listening. No persistent room or voice calls/raw audio storage. Group connectivity and provider coverage require real-device testing. Existing local Albanian voice and simple home UI retained. Additional flags loaded from flagcdn.com with country-code fallback.
