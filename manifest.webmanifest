@@ -1,22 +1,22 @@
 {
   "id": "./",
-  "name": "Voice Translator – 13 languages",
-  "short_name": "Voice Translator",
-  "description": "Two-way voice and text translator for 13 languages",
+  "name": "MobTranslate – 100 languages",
+  "short_name": "MobTranslate",
+  "description": "Your language. Their language. One conversation. Voice and text translation, Face-to-Face and QR Room.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6fa",
-  "theme_color": "#f3f6fa",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f6f7fb",
   "icons": [
     {
-      "src": "icon-192-v39.png",
+      "src": "mobtranslate-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-v39.png",
+      "src": "mobtranslate-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

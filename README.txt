@@ -61,3 +61,6 @@ v7.2 — Automatic interface language follows explicit first-language choice and
 
 
 v8.0 — Voice Translator Next mobile-first visual redesign: fixed bottom navigation, More bottom sheet, language search sheets, original/result cards, two distinct thumb-friendly microphone buttons (existing bidirectional flow), QR and Face-to-Face shortcuts, color-coded feature screens, QR message hierarchy, theme toggle, share translation action, live waveform and camera capture entry. Desktop responsive layout and dark theme retained. All existing controls retained; no new calls or camera streaming features implied. Syntax, markup and DOM IDs validated; physical phone/browser visual tests pending.
+
+
+v8.1 — MobTranslate official brand at https://mobtranslate.app/. Preserves v8.0 redesign and all existing translation features; updates app title, metadata, manifest, localized installation copy, share title, indigo M/two-way arrow icons, and offline cache. No DNS changes. HTTPS certificate is managed separately by GitHub Pages.
