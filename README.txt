@@ -25,3 +25,6 @@ v3.5 — Live interim speech-to-text in the source field, final transcript auto-
 
 
 v3.6 — If the browser does not expose a matching speech synthesis voice, request the target locale from the system without explicitly choosing an unrelated voice. Keep manual voice testing enabled; provide Samsung voice data setup instructions and playback error feedback. Actual locale playback depends on device support and may fall back to another accent.
+
+
+v3.7 — iPhone/iPad PWA installation help, platform-specific permission and voice data instructions, safe-area layout and input sizing. Recognition timeout and cleanup, graceful finalization before automatic speech, playback start timeout, manual playback on user-activation restrictions, and lifecycle cleanup. Tested via simulated speech recognition and static checks; physical iOS and Android device testing is still required. Safari/Home Screen speech API and supported languages vary by version; keyboard dictation remains the fallback.
