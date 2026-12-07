@@ -31,3 +31,6 @@ v3.7 — iPhone/iPad PWA installation help, platform-specific permission and voi
 
 
 v3.8 — Optional experimental local multilingual Whisper Tiny speech-to-text via Transformers.js 3.8.1, WASM single-thread worker and MediaRecorder with iOS MP4 preference. First model download requires internet and significant storage/memory. Audio is processed locally by the worker; translated text still uses MyMemory. Short recordings (25 seconds); review transcript before translation. System speech and keyboard dictation remain available. The local engine is beta; actual model download, audio decoding and iOS execution require device testing. No guarantee of native-level language/voice coverage.
+
+
+v4.0 — Responsive desktop workspace with side-by-side source/translation, wide conversation panel, desktop keyboard-accessible language menus, and locally bundled SVG country flags for all 13 languages. Flag artwork from lipis/flag-icons (MIT; see flags/LICENSE). Native language selection retained on smaller screens. Core voice/translation logic unchanged; visual and device testing pending.
