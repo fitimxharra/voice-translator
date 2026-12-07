@@ -58,3 +58,6 @@ v7.1: Albania-only sq-AL speech preference; neural system voice or dedicated Edo
 
 
 v7.2 — Automatic interface language follows explicit first-language choice and is stored separately from translation direction. Albanian plus 24 built-in main UI language packs, expanded English/Turkish labels and selected help text. English fallback for other languages and optional installed browser Translator for known UI strings; no use of MyMemory quota. User conversation text excluded. Some advanced instructions/status messages still in original language; no claim of complete localization for all 100 languages.
+
+
+v8.0 — Voice Translator Next mobile-first visual redesign: fixed bottom navigation, More bottom sheet, language search sheets, original/result cards, two distinct thumb-friendly microphone buttons (existing bidirectional flow), QR and Face-to-Face shortcuts, color-coded feature screens, QR message hierarchy, theme toggle, share translation action, live waveform and camera capture entry. Desktop responsive layout and dark theme retained. All existing controls retained; no new calls or camera streaming features implied. Syntax, markup and DOM IDs validated; physical phone/browser visual tests pending.
