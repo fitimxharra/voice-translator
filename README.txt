@@ -52,3 +52,6 @@ v6.2 — Simple default translator screen; QR Room, Face-to-Face and camera one 
 
 
 v7.0 — 100 selectable text-translation languages (provider availability varies; MyMemory ISO/RFC locale codes), searchable flag language pickers on phones and desktops, safe partial support for OCR and local speech; existing 13-language offline phrasebook preserved. QR Room v2: up to six participants using host-relayed WebRTC text messages, recipient-side translation, invitation sharing, 10-minute initial invitation, review-before-send speech dictation, optional incoming text-to-speech and per-message listening. No persistent room or voice calls/raw audio storage. Group connectivity and provider coverage require real-device testing. Existing local Albanian voice and simple home UI retained. Additional flags loaded from flagcdn.com with country-code fallback.
+
+
+v7.1: Albania-only sq-AL speech preference; neural system voice or dedicated Edon Piper local fallback; slower playback; 100 localized speech test samples and individual audition buttons; locale alias handling and Mandarin filtering. Simulated locale/sample tests for 100 languages, JS/DOM checks. Actual speech quality and device availability require physical listening tests.
