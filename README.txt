@@ -37,3 +37,6 @@ v4.0 — Responsive desktop workspace with side-by-side source/translation, wide
 
 
 v5.0 — Live turn-taking (system ASR, beta), image OCR via Tesseract.js, opt-in local history and favorites, approximate pronunciation and slow speech, seven travel phrase categories for 13 languages, full-screen reading, dark/system themes, browser-native AI offline pair download where supported, text language suggestion and experimental Whisper automatic language mode. No new paid API or backend. Native translation/detection availability and OCR/ASR models require actual browser tests; online fallback is explicit. Static syntax and DOM reference checks performed.
+
+
+v5.1 — Online input limit raised to 5,000 Unicode characters per job using sequential UTF-8-safe segmentation (maximum 500 bytes/request). Existing anonymous provider quota remains 5,000 characters/day, subject to provider enforcement; no quota bypass. Local AI retains 12,000-character input limit. Progress, cancellation, explicitly labeled partial results and character counter added. Chunking may reduce cross-sentence context. Syntax and multilingual segmentation tests passed.
