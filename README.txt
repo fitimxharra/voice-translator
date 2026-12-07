@@ -28,3 +28,6 @@ v3.6 — If the browser does not expose a matching speech synthesis voice, reque
 
 
 v3.7 — iPhone/iPad PWA installation help, platform-specific permission and voice data instructions, safe-area layout and input sizing. Recognition timeout and cleanup, graceful finalization before automatic speech, playback start timeout, manual playback on user-activation restrictions, and lifecycle cleanup. Tested via simulated speech recognition and static checks; physical iOS and Android device testing is still required. Safari/Home Screen speech API and supported languages vary by version; keyboard dictation remains the fallback.
+
+
+v3.8 — Optional experimental local multilingual Whisper Tiny speech-to-text via Transformers.js 3.8.1, WASM single-thread worker and MediaRecorder with iOS MP4 preference. First model download requires internet and significant storage/memory. Audio is processed locally by the worker; translated text still uses MyMemory. Short recordings (25 seconds); review transcript before translation. System speech and keyboard dictation remain available. The local engine is beta; actual model download, audio decoding and iOS execution require device testing. No guarantee of native-level language/voice coverage.
