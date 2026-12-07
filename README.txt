@@ -55,3 +55,6 @@ v7.0 — 100 selectable text-translation languages (provider availability varies
 
 
 v7.1: Albania-only sq-AL speech preference; neural system voice or dedicated Edon Piper local fallback; slower playback; 100 localized speech test samples and individual audition buttons; locale alias handling and Mandarin filtering. Simulated locale/sample tests for 100 languages, JS/DOM checks. Actual speech quality and device availability require physical listening tests.
+
+
+v7.2 — Automatic interface language follows explicit first-language choice and is stored separately from translation direction. Albanian plus 24 built-in main UI language packs, expanded English/Turkish labels and selected help text. English fallback for other languages and optional installed browser Translator for known UI strings; no use of MyMemory quota. User conversation text excluded. Some advanced instructions/status messages still in original language; no claim of complete localization for all 100 languages.
