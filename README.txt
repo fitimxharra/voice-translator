@@ -40,3 +40,6 @@ v5.0 — Live turn-taking (system ASR, beta), image OCR via Tesseract.js, opt-in
 
 
 v5.1 — Online input limit raised to 5,000 Unicode characters per job using sequential UTF-8-safe segmentation (maximum 500 bytes/request). Existing anonymous provider quota remains 5,000 characters/day, subject to provider enforcement; no quota bypass. Local AI retains 12,000-character input limit. Progress, cancellation, explicitly labeled partial results and character counter added. Chunking may reduce cross-sentence context. Syntax and multilingual segmentation tests passed.
+
+
+v6.0 — Face-to-Face two-way rotated mobile view and desktop split; Smart Reply phrase templates (13 languages) with context and tone, optional browser-local LanguageModel suggestions and rewriting; back-translation verification; session extracts and optional AI summary; local exact-match bilingual dictionary; QR Room (experimental PeerJS Cloud signaling, WebRTC data, random invite token, host approval). Room and AI may be unsupported depending on device/network; no paid backend. No guarantee of medical accuracy or provider availability. Static JS syntax and DOM reference checks completed; real browser/network testing pending.
