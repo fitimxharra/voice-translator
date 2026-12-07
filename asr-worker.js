@@ -13,7 +13,7 @@ return pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wa
 return pipelinePromise;
 }
 self.onmessage=async e=>{
-const {id,lang,pcm}=e.data||{};if(!languages[lang]||!(pcm instanceof Float32Array)||!pcm.length||pcm.length>560000){self.postMessage({id,type:'error',message:'Audio ose gjuha nuk është e vlefshme'});return}
+const {id,lang,pcm,auto}=e.data||{};if(!languages[lang]||!(pcm instanceof Float32Array)||!pcm.length||pcm.length>560000){self.postMessage({id,type:'error',message:'Audio ose gjuha nuk është e vlefshme'});return}
 currentId=id;
-try{const transcribe=await load();progress('AI po njeh fjalët…');const result=await transcribe(pcm,{language:languages[lang],task:'transcribe',return_timestamps:false});self.postMessage({id,type:'done',text:typeof result.text==='string'?result.text:''})}catch(e){self.postMessage({id,type:'error',message:String(e.message||e)})}
+try{const transcribe=await load();progress('AI po njeh fjalët…');const result=await transcribe(pcm,{...(auto?{}:{language:languages[lang]}),task:'transcribe',return_timestamps:false});self.postMessage({id,type:'done',text:typeof result.text==='string'?result.text:''})}catch(e){self.postMessage({id,type:'error',message:String(e.message||e)})}
 };

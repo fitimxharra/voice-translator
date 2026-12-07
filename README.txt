@@ -34,3 +34,6 @@ v3.8 — Optional experimental local multilingual Whisper Tiny speech-to-text vi
 
 
 v4.0 — Responsive desktop workspace with side-by-side source/translation, wide conversation panel, desktop keyboard-accessible language menus, and locally bundled SVG country flags for all 13 languages. Flag artwork from lipis/flag-icons (MIT; see flags/LICENSE). Native language selection retained on smaller screens. Core voice/translation logic unchanged; visual and device testing pending.
+
+
+v5.0 — Live turn-taking (system ASR, beta), image OCR via Tesseract.js, opt-in local history and favorites, approximate pronunciation and slow speech, seven travel phrase categories for 13 languages, full-screen reading, dark/system themes, browser-native AI offline pair download where supported, text language suggestion and experimental Whisper automatic language mode. No new paid API or backend. Native translation/detection availability and OCR/ASR models require actual browser tests; online fallback is explicit. Static syntax and DOM reference checks performed.
