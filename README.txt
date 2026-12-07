@@ -46,3 +46,6 @@ v6.0 — Face-to-Face two-way rotated mobile view and desktop split; Smart Reply
 
 
 v6.1 — Albanian preference sq-AL before sq-XK; experimental dedicated Edon (sq_AL) Piper local voice when no native Albanian (Albania) voice is available or selected explicitly. Strict same-language native voices across 13 languages; no foreign-language system fallback. Device voice audit, stop playback, long-text segmentation. Model and runtime downloaded on demand; mobile audio may require a tap. Actual inference and pronunciation require device testing.
+
+
+v6.2 — Simple default translator screen; QR Room, Face-to-Face and camera one tap away. Other features and settings grouped in More; native and local Albanian voice automatic selection retained. Voice playback progress and Stop are on the result screen; microphone permission troubleshooting shown only when needed. If system speech recognition is absent, use local recognition when supported. All previous features retained. Syntax and DOM IDs checked; physical device testing pending.
