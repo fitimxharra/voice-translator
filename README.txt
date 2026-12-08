@@ -64,3 +64,6 @@ v8.0 — Voice Translator Next mobile-first visual redesign: fixed bottom naviga
 
 
 v8.1 — MobTranslate official brand at https://mobtranslate.app/. Preserves v8.0 redesign and all existing translation features; updates app title, metadata, manifest, localized installation copy, share title, indigo M/two-way arrow icons, and offline cache. No DNS changes. HTTPS certificate is managed separately by GitHub Pages.
+
+
+v8.2 — Voice-first compact mobile layout. Microphones directly below shared language selectors; no duplicate flags in text/result cards. Independent Live screen with shared language selector, active speaker, waveform, current text and translation, chronological transcript with audio replay and manual review fallback. Existing translation logic retained; syntax, IDs and markup checked. Physical mobile/voice testing pending.
