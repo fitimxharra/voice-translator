@@ -67,3 +67,6 @@ v8.1 — MobTranslate official brand at https://mobtranslate.app/. Preserves v8.
 
 
 v8.2 — Voice-first compact mobile layout. Microphones directly below shared language selectors; no duplicate flags in text/result cards. Independent Live screen with shared language selector, active speaker, waveform, current text and translation, chronological transcript with audio replay and manual review fallback. Existing translation logic retained; syntax, IDs and markup checked. Physical mobile/voice testing pending.
+
+
+v8.3 — QR Room progressive disclosure: clean setup, invitation link only when joining, host QR and share controls only when invitation is ready, chat composer only when connected, compact help and advanced options. Existing six-person protocol, approval, encryption transport and translation flow unchanged. Real two-device testing pending.
