@@ -73,3 +73,6 @@ v8.3 — QR Room progressive disclosure: clean setup, invitation link only when 
 
 
 v8.4 — Camera progressive workflow: capture/import cards, photo preview and OCR controls only after image selection, editable OCR review within Camera before explicit translation, cancel/retry, help collapsed. OCR uses the first selected language; translation transfers reviewed text into normal workspace. No actual OCR/device testing performed.
+
+
+v8.5 — English default for new installations; automatic interface follows first selected language on selection, swap and restored entry. Existing saved pairs preserved. Fixed English, Albanian or Italian UI option in Settings. Versioned locale file prevents stale caches. Expanded English and Italian navigation, settings, camera, QR Room and common statuses. Some advanced instructions and dynamic messages remain untranslated. Syntax and DOM checks passed.
