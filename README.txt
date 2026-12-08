@@ -70,3 +70,6 @@ v8.2 — Voice-first compact mobile layout. Microphones directly below shared la
 
 
 v8.3 — QR Room progressive disclosure: clean setup, invitation link only when joining, host QR and share controls only when invitation is ready, chat composer only when connected, compact help and advanced options. Existing six-person protocol, approval, encryption transport and translation flow unchanged. Real two-device testing pending.
+
+
+v8.4 — Camera progressive workflow: capture/import cards, photo preview and OCR controls only after image selection, editable OCR review within Camera before explicit translation, cancel/retry, help collapsed. OCR uses the first selected language; translation transfers reviewed text into normal workspace. No actual OCR/device testing performed.
