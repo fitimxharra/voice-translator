@@ -97,3 +97,6 @@ v9.1 — Stability audit. Local mic second tap finishes instead of discarding; L
 
 
 v9.2 — Dedicated desktop workspace at widths 900px and above: sticky left navigation, aligned two-column translation and microphone controls, full-width independent feature screens, desktop language dropdowns, QR actions, side-by-side OCR review, and Face-to-Face layout. Mobile uses display:contents wrapper and retains prior styles. Existing JS interactions unchanged. HTML and syntax checks passed; visual browser testing pending.
+
+
+v9.3 — Suppress native context menus app-wide using a capturing contextmenu listener. Text selection, normal editing, keyboard shortcuts and app copy buttons remain available. Browser/OS overrides can bypass this UI restriction; it is not source-code protection. Syntax and simulated event checks passed.
