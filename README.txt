@@ -91,3 +91,6 @@ v8.9 — Accessible QR room setup, inline three-step instructions, camera QR sca
 
 
 v9.0 — Fix unsupported UI language fallback: effective interface locale is English when no bundled locale exists, including language selectors, sorting and status labels. Translation language codes remain unchanged. Removed technical fallback note, localized QR connection/status strings and refresh them on interface language changes; compact room instructions. Some advanced technical messages still use fallback/original text. No change to OCR or WebRTC protocol.
+
+
+v9.1 — Stability audit. Local mic second tap finishes instead of discarding; Live stops on pair changes and retains user's microphone preference; hidden room mic released; Canonical QR invitations accept both / and /index.html; accessible manual share fallback; Room re-entry, duplicate handling, locale status and stored language consistency; Camera timeout, empty output, cancellation and duplicate-submit handling; Restore share button, lazy 100-language voice audit, translate dynamic microphone/help strings; Offline worker cache now matches versioned ASR URL; PWA opens canonical home. Syntax, DOM references and balanced body markup validated. Browser/device/external provider operation not guaranteed.
