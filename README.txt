@@ -82,3 +82,6 @@ v8.6 — Localized language names across all 100 choices, selectors, microphones
 
 
 v8.7 — Natural voice selection: rank reported neural/natural/premium and enhanced voices higher than basic voices, preserve user-selected voices and Albanian sq-AL constraint, use near-normal language-dependent speaking rates and sentence-aware UTF-8 chunking, retain slower reading. Retry same-language voices only before a failed utterance starts; Albanian Edon may fall back to installed sq-AL voice before playback if model fails. No new cloud TTS provider or paid API. HD label reflects reported voice names, not independently verified sound quality. Actual audio quality/device coverage requires listening tests.
+
+
+v8.8 — Camera-specific OCR source and translation target, independent of main pair. Optional center crop, bounded image rescaling, sparse text recognition and low-confidence contrast retry, uncertainty warning and editable review, in-camera translated result with listen/stop/copy. No automatic language detection promised; source must be selected. Image processed locally; online translation sends reviewed text to existing provider. Actual camera OCR accuracy remains to be tested.
