@@ -76,3 +76,6 @@ v8.4 — Camera progressive workflow: capture/import cards, photo preview and OC
 
 
 v8.5 — English default for new installations; automatic interface follows first selected language on selection, swap and restored entry. Existing saved pairs preserved. Fixed English, Albanian or Italian UI option in Settings. Versioned locale file prevents stale caches. Expanded English and Italian navigation, settings, camera, QR Room and common statuses. Some advanced instructions and dynamic messages remain untranslated. Syntax and DOM checks passed.
+
+
+v8.6 — Localized language names across all 100 choices, selectors, microphones and room language menu. Complete English and Albanian labels; other interface locales use Intl.DisplayNames with English fallback when unavailable. Native names shown when distinct and supported, search includes English, Albanian, original names and codes. Alphabetical sorting, selected checkmark and reset scroll on opening. Existing language codes and translation integrations unchanged.
