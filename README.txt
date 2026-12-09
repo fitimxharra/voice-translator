@@ -85,3 +85,6 @@ v8.7 — Natural voice selection: rank reported neural/natural/premium and enhan
 
 
 v8.8 — Camera-specific OCR source and translation target, independent of main pair. Optional center crop, bounded image rescaling, sparse text recognition and low-confidence contrast retry, uncertainty warning and editable review, in-camera translated result with listen/stop/copy. No automatic language detection promised; source must be selected. Image processed locally; online translation sends reviewed text to existing provider. Actual camera OCR accuracy remains to be tested.
+
+
+v8.9 — Accessible QR room setup, inline three-step instructions, camera QR scanning using jsQR 1.4.0 (Apache-2.0; https://github.com/cozmo/jsQR), photo QR import and paste fallback, same-origin invitation validation, explicit join confirmation, larger buttons and chat composer. Camera frames decoded locally; camera stops on navigation or cancel. Existing host consent and privacy disclosure retained. Actual cross-network phone and camera tests pending.
