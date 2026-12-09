@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#f6f7fb",
+  "background_color": "#090e18",
+  "theme_color": "#090e18",
   "icons": [
     {
       "src": "mobtranslate-192.png",

@@ -100,3 +100,6 @@ v9.2 — Dedicated desktop workspace at widths 900px and above: sticky left navi
 
 
 v9.3 — Suppress native context menus app-wide using a capturing contextmenu listener. Text selection, normal editing, keyboard shortcuts and app copy buttons remain available. Browser/OS overrides can bypass this UI restriction; it is not source-code protection. Syntax and simulated event checks passed.
+
+
+v9.4 — Dark by default for new users, preserving explicit light/dark/system preferences. Pre-paint theme bootstrap and dark manifest colors. Adaptive desktop/mobile/landscape viewport sizing, compact low-height layouts, long text scrolls within fields. Duplicate shortcuts hidden on shorter screens; Face-to-Face remains in More and QR Room in navigation. Document scrolling remains available for small windows, expanded content, keyboard and zoom accessibility. Seven theme simulations and static syntax, HTML/CSS and DOM checks passed. Actual browser rendering not yet measured.
