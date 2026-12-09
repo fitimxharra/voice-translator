@@ -79,3 +79,6 @@ v8.5 — English default for new installations; automatic interface follows firs
 
 
 v8.6 — Localized language names across all 100 choices, selectors, microphones and room language menu. Complete English and Albanian labels; other interface locales use Intl.DisplayNames with English fallback when unavailable. Native names shown when distinct and supported, search includes English, Albanian, original names and codes. Alphabetical sorting, selected checkmark and reset scroll on opening. Existing language codes and translation integrations unchanged.
+
+
+v8.7 — Natural voice selection: rank reported neural/natural/premium and enhanced voices higher than basic voices, preserve user-selected voices and Albanian sq-AL constraint, use near-normal language-dependent speaking rates and sentence-aware UTF-8 chunking, retain slower reading. Retry same-language voices only before a failed utterance starts; Albanian Edon may fall back to installed sq-AL voice before playback if model fails. No new cloud TTS provider or paid API. HD label reflects reported voice names, not independently verified sound quality. Actual audio quality/device coverage requires listening tests.
