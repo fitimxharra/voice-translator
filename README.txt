@@ -88,3 +88,6 @@ v8.8 — Camera-specific OCR source and translation target, independent of main 
 
 
 v8.9 — Accessible QR room setup, inline three-step instructions, camera QR scanning using jsQR 1.4.0 (Apache-2.0; https://github.com/cozmo/jsQR), photo QR import and paste fallback, same-origin invitation validation, explicit join confirmation, larger buttons and chat composer. Camera frames decoded locally; camera stops on navigation or cancel. Existing host consent and privacy disclosure retained. Actual cross-network phone and camera tests pending.
+
+
+v9.0 — Fix unsupported UI language fallback: effective interface locale is English when no bundled locale exists, including language selectors, sorting and status labels. Translation language codes remain unchanged. Removed technical fallback note, localized QR connection/status strings and refresh them on interface language changes; compact room instructions. Some advanced technical messages still use fallback/original text. No change to OCR or WebRTC protocol.
