@@ -94,3 +94,6 @@ v9.0 — Fix unsupported UI language fallback: effective interface locale is Eng
 
 
 v9.1 — Stability audit. Local mic second tap finishes instead of discarding; Live stops on pair changes and retains user's microphone preference; hidden room mic released; Canonical QR invitations accept both / and /index.html; accessible manual share fallback; Room re-entry, duplicate handling, locale status and stored language consistency; Camera timeout, empty output, cancellation and duplicate-submit handling; Restore share button, lazy 100-language voice audit, translate dynamic microphone/help strings; Offline worker cache now matches versioned ASR URL; PWA opens canonical home. Syntax, DOM references and balanced body markup validated. Browser/device/external provider operation not guaranteed.
+
+
+v9.2 — Dedicated desktop workspace at widths 900px and above: sticky left navigation, aligned two-column translation and microphone controls, full-width independent feature screens, desktop language dropdowns, QR actions, side-by-side OCR review, and Face-to-Face layout. Mobile uses display:contents wrapper and retains prior styles. Existing JS interactions unchanged. HTML and syntax checks passed; visual browser testing pending.
