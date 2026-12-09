@@ -103,3 +103,6 @@ v9.3 — Suppress native context menus app-wide using a capturing contextmenu li
 
 
 v9.4 — Dark by default for new users, preserving explicit light/dark/system preferences. Pre-paint theme bootstrap and dark manifest colors. Adaptive desktop/mobile/landscape viewport sizing, compact low-height layouts, long text scrolls within fields. Duplicate shortcuts hidden on shorter screens; Face-to-Face remains in More and QR Room in navigation. Document scrolling remains available for small windows, expanded content, keyboard and zoom accessibility. Seven theme simulations and static syntax, HTML/CSS and DOM checks passed. Actual browser rendering not yet measured.
+
+
+v9.5 — Navy & Gold professional identity based on the supplied promotional reference. Dark navy background, restrained gradients, warm gold primary actions and result accents, matching 192/512px app icons using the existing M/arrows mark, editorial desktop tagline, consistent light and dark themes across modules. No cartoons, stock illustrations, added libraries or dummy features. v9.4 responsive viewport sizing retained; no functional JS changes except theme color values. Syntax, balanced markup/CSS and existing DOM references passed. Actual visual/device testing pending.
