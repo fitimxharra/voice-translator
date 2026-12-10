@@ -109,3 +109,6 @@ v9.5 — Navy & Gold professional identity based on the supplied promotional ref
 
 
 v9.6 — Expanded Chinese UI to cover all English pack keys, added core install/help translations, explicit interface locale choices for bundled packs, always visible install control (shows installed status in standalone, browser install prompt or instructions otherwise), compact dictation hint. Other partial locale packs still have English fallback; some technical messages and advanced help are not fully localized. Six Chinese UI lookup tests and syntax/DOM checks passed. Physical browser install testing pending.
+
+
+v9.7 — Clarify Android WebAPK installation versus browser shortcuts. Browser-aware install instructions, native install prompt outcome handling, standalone launch detection, refreshed icon URLs and offline cache. Manifest identity and standalone display preserved. Six simulated browser/install states passed. Browser controls actual installation; Edge Android may create only shortcuts. No APK or Play Store release; real installation must be tested on device.
