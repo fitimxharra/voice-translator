@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
    const page=await browser.newPage({viewport:{width,height},hasTouch:false});
    await page.goto(process.env.MOBTRANSLATE_URL||'https://mobtranslate.app/',{waitUntil:'load'});
    await page.locator('#source').waitFor();
-   assert.match(await page.locator('#uiSubtitle').innerText(),/v10\.9/);
+   assert.match(await page.locator('#uiSubtitle').innerText(),/v10\.10/);
    const metrics=await page.evaluate(()=>{
     const el=id=>document.getElementById(id),box=id=>el(id).getBoundingClientRect(),source=box('source'),output=box('output'),translate=box('translate'),share=box('translationShareActions');
     return {sourceHeight:source.height,outputHeight:output.height,sourceTop:source.top,outputTop:output.top,translateBottom:translate.bottom,shareBottom:share.bottom,width:document.documentElement.scrollWidth,viewport:innerWidth,screen:innerHeight,actions:[...el('translationShareActions').querySelectorAll('button')].filter(b=>b.getClientRects().length).length};
@@ -27,7 +27,14 @@ const assert=require('node:assert/strict');
    assert.ok(await page.locator('#output').evaluate(o=>o.scrollHeight>o.clientHeight),'Long output remains scrollable');
    await page.locator('#resultMore summary').click();
    await page.locator('#largeText').waitFor({state:'visible'});
-   console.log('PASS desktop '+width+'×'+height,metrics);
+   await page.locator('main>.next-nav [data-jump="cameraPanel"]').click();
+   await page.locator('#cameraPanel').waitFor({state:'visible'});
+   const camera=await page.evaluate(()=>{const n=document.querySelector('main>.next-nav'),p=document.getElementById('cameraPanel'),c=document.querySelector('.desktop-content'),b=p.getBoundingClientRect(),r=c.getBoundingClientRect(),links=[...n.querySelectorAll('button')].filter(x=>x.getClientRects().length);return {panelWidth:b.width,contentWidth:r.width,rows:new Set(links.map(x=>Math.round(x.getBoundingClientRect().top))).size,linkCount:links.length,pageOverflow:document.documentElement.scrollWidth-innerWidth}});
+   assert.ok(Math.abs(camera.panelWidth-camera.contentWidth)<3,'Camera must use full content width '+JSON.stringify(camera));
+   assert.equal(camera.linkCount,12);
+   assert.ok(camera.rows<=(width>=1150?1:2),'Navigation wraps incorrectly '+JSON.stringify(camera));
+   assert.ok(camera.pageOverflow<=1,'Page overflow '+JSON.stringify(camera));
+   console.log('PASS desktop '+width+'×'+height,metrics,camera);
    await page.close();
   }
  }finally{await browser.close()}
