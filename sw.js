@@ -1,1 +1,21 @@
-const CACHE='shqip-turkce-v9.17';const SHELL=['./','./index.html','./ui-locales.js?v=9.17','./manifest.webmanifest','./mobtranslate-192.png','./mobtranslate-512.png','./mobtranslate-192.png?v=9.17','./mobtranslate-512.png?v=9.17','./mobtranslate-brand.svg?v=9.17','./mobtranslate-maskable-512.png?v=9.17','./asr-worker.js','./asr-worker.js?v=5.0','./tts-worker.js','./voice-export-worker.js?v=9.17','./mp3-export-worker.js?v=9.17','./vendor/lame.min.js','./vendor/piper-phonemize.mjs','./flags/al.svg','./flags/tr.svg','./flags/gb.svg','./flags/rs.svg','./flags/mk.svg','./flags/si.svg','./flags/ba.svg','./flags/de.svg','./flags/fr.svg','./flags/es.svg','./flags/it.svg','./flags/hr.svg','./flags/gr.svg'];self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('shqip-turkce-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(event.request.mode==='navigate'?fetch(event.request).catch(()=>caches.match('./index.html')):caches.match(event.request).then(hit=>hit||fetch(event.request)))});
+const CACHE='shqip-turkce-v9.18';
+const CORE=["./index.html","./ui-locales.js?v=9.18","./room-network.js?v=9.18","./manifest.webmanifest"];
+const OPTIONAL=["./mobtranslate-192.png","./mobtranslate-512.png","./mobtranslate-192.png?v=9.18","./mobtranslate-512.png?v=9.18","./mobtranslate-brand.svg?v=9.18","./mobtranslate-maskable-512.png?v=9.18","./asr-worker.js","./asr-worker.js?v=9.18","./tts-worker.js","./voice-export-worker.js?v=9.18","./mp3-export-worker.js?v=9.18","./vendor/lame.min.js","./vendor/piper-phonemize.mjs","./flags/al.svg","./flags/tr.svg","./flags/gb.svg","./flags/rs.svg","./flags/mk.svg","./flags/si.svg","./flags/ba.svg","./flags/de.svg","./flags/fr.svg","./flags/es.svg","./flags/it.svg","./flags/hr.svg","./flags/gr.svg","./tts-worker.js?v=9.18"];
+const SHELL=new Set([...CORE,...OPTIONAL].map(path=>new URL(path,self.registration.scope).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);await cache.addAll(CORE);
+ await Promise.allSettled(OPTIONAL.map(url=>cache.add(url)));await self.skipWaiting()
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('shqip-turkce-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()
+})()));
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ const root=new URL('./',self.registration.scope),index=new URL('./index.html',root);
+ if(request.mode==='navigate'&&(url.pathname===root.pathname||url.pathname===index.pathname)){
+  event.respondWith((async()=>{try{const response=await fetch(request,{cache:'no-store'});if(response.ok)return response;throw Error('Navigation failed')}catch(e){return (await (await caches.open(CACHE)).match('./index.html'))||Response.error()}})());return
+ }
+ if(!SHELL.has(url.href))return;
+ event.respondWith((async()=>{const cache=await caches.open(CACHE),hit=await cache.match(request);if(hit)return hit;const response=await fetch(request);if(response.ok)try{await cache.put(request,response.clone())}catch(e){}return response})())
+});

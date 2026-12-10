@@ -1,6 +1,6 @@
 // Dedicated Albanian TTS (local). Model: Piper Edon sq_AL.
 import {createPiperPhonemize} from './vendor/piper-phonemize.mjs';
-const base='https://huggingface.co/rhasspy/piper-voices/resolve/main/sq/sq_AL/edon/medium/sq_AL-edon-medium.onnx';
+const base='https://huggingface.co/rhasspy/piper-voices/resolve/ea046e8458f6acd997706d6e6066a022b42f6fb1/sq/sq_AL/edon/medium/sq_AL-edon-medium.onnx';
 const wasm='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
 const ortBase='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
 let loaded=null,busy=false;

@@ -8,7 +8,7 @@ if(!pipelinePromise)pipelinePromise=(async()=>{
 const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
 env.allowLocalModels=false;env.useBrowserCache=true;
 if(env.backends?.onnx?.wasm){env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.proxy=false}
-return pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wasm',dtype:'q8',progress_callback:p=>{if(p.status==='progress'){const pct=Number.isFinite(p.progress)?Math.round(p.progress):0;progress('Duke shkarkuar modelin AI · '+pct+'%')}else if(p.status==='initiate')progress('Duke hapur modelin AI…')}});
+return pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wasm',dtype:'q8',revision:'5332fcc35e32a33b86612b9a57a89be7906102b1',progress_callback:p=>{if(p.status==='progress'){const pct=Number.isFinite(p.progress)?Math.round(p.progress):0;progress('Duke shkarkuar modelin AI · '+pct+'%')}else if(p.status==='initiate')progress('Duke hapur modelin AI…')}});
 })().catch(e=>{pipelinePromise=null;throw e});
 return pipelinePromise;
 }
