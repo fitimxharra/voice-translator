@@ -7,7 +7,7 @@ function encodeMp3(buffer){
   if(!rate||!size||size%2||size>buffer.byteLength-44)throw Error('Invalid PCM length');
   const count=size/2,target=44100,total=Math.round(count*target/rate),samples=new Int16Array(total);
   for(let j=0;j<total;j++){const pos=j*rate/target,k=Math.min(count-1,Math.floor(pos)),next=Math.min(count-1,k+1),f=pos-k;samples[j]=Math.round(v.getInt16(44+k*2,true)*(1-f)+v.getInt16(44+next*2,true)*f)}
-  const enc=new lamejs.Mp3Encoder(1,target,96),parts=[];let length=0;
+  const enc=new lamejs.Mp3Encoder(1,target,128),parts=[];let length=0;
   for(let j=0;j<samples.length;j+=1152){const bytes=enc.encodeBuffer(samples.subarray(j,j+1152));if(bytes.length){parts.push(new Uint8Array(bytes));length+=bytes.length}}
   const last=enc.flush();if(last.length){parts.push(new Uint8Array(last));length+=last.length}
   const mp3=new Uint8Array(length);let offset=0;for(const part of parts){mp3.set(part,offset);offset+=part.length}

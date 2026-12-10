@@ -11,11 +11,11 @@ const assert=require('node:assert/strict');
   const hostContext=await browser.newContext(),guestContext=await browser.newContext();
   const host=await hostContext.newPage(),guest=await guestContext.newPage();
   await host.goto(url,{waitUntil:'load'});await host.locator('#uiSubtitle').waitFor();
-  assert.match(await host.locator('#uiSubtitle').innerText(),/v9\.18/,'wrong deployed version');
+  assert.match(await host.locator('#uiSubtitle').innerText(),/v9\.19/,'wrong deployed version');
   // PWA must install from a clean browser profile.
   await host.evaluate(()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('SW not ready')),30000))]));
   await host.reload({waitUntil:'load'});await host.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:30000});
-  await hostContext.setOffline(true);await host.reload({waitUntil:'load'});assert.match(await host.locator('#uiSubtitle').innerText(),/v9\.18/);await hostContext.setOffline(false);
+  await hostContext.setOffline(true);await host.reload({waitUntil:'load'});assert.match(await host.locator('#uiSubtitle').innerText(),/v9\.19/);await hostContext.setOffline(false);
   console.log('PASS: clean install and offline reload');
   await host.locator('[data-jump="roomPanel"]:visible').first().click();
   await host.locator('#roomLanguage').selectOption('en');await host.locator('#hostRoom').click();
