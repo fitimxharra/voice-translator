@@ -1,6 +1,6 @@
-const CACHE='shqip-turkce-v9.19';
-const CORE=["./index.html","./ui-locales.js?v=9.19","./room-network.js?v=9.19","./manifest.webmanifest"];
-const OPTIONAL=["./mobtranslate-192.png","./mobtranslate-512.png","./mobtranslate-192.png?v=9.19","./mobtranslate-512.png?v=9.19","./mobtranslate-brand.svg?v=9.19","./mobtranslate-maskable-512.png?v=9.19","./asr-worker.js","./asr-worker.js?v=9.19","./tts-worker.js","./voice-export-worker.js?v=9.19","./mp3-export-worker.js?v=9.19","./vendor/lame.min.js","./vendor/piper-phonemize.mjs","./flags/al.svg","./flags/tr.svg","./flags/gb.svg","./flags/rs.svg","./flags/mk.svg","./flags/si.svg","./flags/ba.svg","./flags/de.svg","./flags/fr.svg","./flags/es.svg","./flags/it.svg","./flags/hr.svg","./flags/gr.svg","./tts-worker.js?v=9.19"];
+const CACHE='shqip-turkce-v10.0';
+const CORE=["./index.html","./ui-locales.js?v=10.0","./room-network.js?v=10.0","./manifest.webmanifest"];
+const OPTIONAL=["./mobtranslate-192.png","./mobtranslate-512.png","./mobtranslate-192.png?v=10.0","./mobtranslate-512.png?v=10.0","./mobtranslate-brand.svg?v=10.0","./mobtranslate-maskable-512.png?v=10.0","./asr-worker.js","./asr-worker.js?v=10.0","./tts-worker.js","./voice-export-worker.js?v=10.0","./mp3-export-worker.js?v=10.0","./vendor/lame.min.js","./vendor/piper-phonemize.mjs","./flags/al.svg","./flags/tr.svg","./flags/gb.svg","./flags/rs.svg","./flags/mk.svg","./flags/si.svg","./flags/ba.svg","./flags/de.svg","./flags/fr.svg","./flags/es.svg","./flags/it.svg","./flags/hr.svg","./flags/gr.svg","./tts-worker.js?v=10.0"];
 const SHELL=new Set([...CORE,...OPTIONAL].map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);await cache.addAll(CORE);
