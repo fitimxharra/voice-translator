@@ -106,3 +106,6 @@ v9.4 — Dark by default for new users, preserving explicit light/dark/system pr
 
 
 v9.5 — Navy & Gold professional identity based on the supplied promotional reference. Dark navy background, restrained gradients, warm gold primary actions and result accents, matching 192/512px app icons using the existing M/arrows mark, editorial desktop tagline, consistent light and dark themes across modules. No cartoons, stock illustrations, added libraries or dummy features. v9.4 responsive viewport sizing retained; no functional JS changes except theme color values. Syntax, balanced markup/CSS and existing DOM references passed. Actual visual/device testing pending.
+
+
+v9.6 — Expanded Chinese UI to cover all English pack keys, added core install/help translations, explicit interface locale choices for bundled packs, always visible install control (shows installed status in standalone, browser install prompt or instructions otherwise), compact dictation hint. Other partial locale packs still have English fallback; some technical messages and advanced help are not fully localized. Six Chinese UI lookup tests and syntax/DOM checks passed. Physical browser install testing pending.
