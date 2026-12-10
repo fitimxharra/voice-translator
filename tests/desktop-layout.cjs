@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
    const page=await browser.newPage({viewport:{width,height},hasTouch:false});
    await page.goto(process.env.MOBTRANSLATE_URL||'https://mobtranslate.app/',{waitUntil:'load'});
    await page.locator('#source').waitFor();
-   assert.match(await page.locator('#uiSubtitle').innerText(),/v10\.5/);
+   assert.match(await page.locator('#uiSubtitle').innerText(),/v10\.6/);
    const metrics=await page.evaluate(()=>{
     const el=id=>document.getElementById(id),box=id=>el(id).getBoundingClientRect(),source=box('source'),output=box('output'),translate=box('translate'),share=box('translationShareActions');
     return {sourceHeight:source.height,outputHeight:output.height,sourceTop:source.top,outputTop:output.top,translateBottom:translate.bottom,shareBottom:share.bottom,width:document.documentElement.scrollWidth,viewport:innerWidth,screen:innerHeight,actions:[...el('translationShareActions').querySelectorAll('button')].filter(b=>b.getClientRects().length).length};
@@ -19,6 +19,9 @@ const assert=require('node:assert/strict');
    assert.ok(metrics.translateBottom<=height+1&&metrics.shareBottom<=height+1,'Primary actions below fold '+JSON.stringify(metrics));
    assert.ok(metrics.width<=metrics.viewport+1,'Horizontal overflow '+JSON.stringify(metrics));
    assert.equal(metrics.actions,3);
+   const sidebar=await page.evaluate(()=>{const n=document.querySelector('main>.next-nav'),h=document.querySelector('main>header'),b=n.getBoundingClientRect();return {gap:b.top-h.getBoundingClientRect().bottom,visible:[...n.querySelectorAll('button')].filter(x=>x.getClientRects().length).length,descriptions:[...n.querySelectorAll('.nav-description')].filter(x=>x.getClientRects().length).length,premium:!!document.getElementById('desktopMyVoice').getClientRects().length}});
+   assert.ok(sidebar.gap>=0&&sidebar.gap<30,'sidebar under header '+JSON.stringify(sidebar));
+   assert.equal(sidebar.visible,12);assert.equal(sidebar.descriptions,12);assert.ok(sidebar.premium);
    await page.locator('#source').fill('Long input. '.repeat(300));
    await page.evaluate(()=>{const o=document.getElementById('output');o.textContent='Long translated result. '.repeat(300);o.classList.remove('placeholder')});
    assert.ok(await page.locator('#output').evaluate(o=>o.scrollHeight>o.clientHeight),'Long output remains scrollable');
