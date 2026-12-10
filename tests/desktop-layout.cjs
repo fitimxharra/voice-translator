@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
    const page=await browser.newPage({viewport:{width,height},hasTouch:false});
    await page.goto(process.env.MOBTRANSLATE_URL||'https://mobtranslate.app/',{waitUntil:'load'});
    await page.locator('#source').waitFor();
-   assert.match(await page.locator('#uiSubtitle').innerText(),/v10\.12/);
+   assert.match(await page.locator('#uiSubtitle').innerText(),/v10\.13/);
    const metrics=await page.evaluate(()=>{
     const el=id=>document.getElementById(id),box=id=>el(id).getBoundingClientRect(),source=box('source'),output=box('output'),translate=box('translate'),share=box('translationShareActions');
     return {sourceHeight:source.height,outputHeight:output.height,sourceTop:source.top,outputTop:output.top,translateBottom:translate.bottom,shareBottom:share.bottom,width:document.documentElement.scrollWidth,viewport:innerWidth,screen:innerHeight,actions:[...el('translationShareActions').querySelectorAll('button')].filter(b=>b.getClientRects().length).length};

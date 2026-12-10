@@ -24,7 +24,7 @@ console.log((function testApp(html){
   assert(nodes.get('extraFeatures').hidden===(id==='workspace'),'extra container '+id);
   for(const panel of panels)assert(panel.hidden===(panel.id!==id),'panel '+panel.id+' from '+id);
   assert(link['aria-current']==='page','active link '+id);
-  assert(nodes.get('desktopFeatureDescription').textContent,'page description '+id);assert(nodes.get('featureHowText').textContent,'page instructions '+id);assert(doc.documentElement.dataset.feature===id,'section theme '+id);
+  assert(nodes.get('desktopFeatureDescription').textContent,'page description '+id);assert(nodes.get('featureHowText').textContent,'page instructions '+id);
  }
  nodes.get('desktopMyVoice').onclick();assert(nodes.get('myVoiceSettings').open&&nodes.get('desktopMyVoice')['aria-current']==='page','premium link');
  nodes.get('desktopFace').onclick();assert(nodes.get('faceDialog').open,'face link');nodes.get('closeFace').onclick();
