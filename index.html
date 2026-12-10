@@ -529,7 +529,7 @@ picker.addEventListener('keydown',e=>{const buttons=[...menu.querySelectorAll('b
 }document.addEventListener('click',e=>{for(const id of ['from','to']){const p=$(id+'Picker');if(p.open&&!p.contains(e.target))p.open=false}});const mq=matchMedia('(min-width:900px)');const close=()=>{for(const id of ['from','to'])$(id+'Picker').open=false};if(mq.addEventListener)mq.addEventListener('change',close);else if(mq.addListener)mq.addListener(close)}
 
 function status(s,err=false){uiLastStatus=s;if(document.documentElement.dataset.screen==='cameraPanel'&&!$('cameraResultBox').hidden)$('cameraVoiceInfo').textContent=uiText(s);if(document.documentElement.dataset.screen==='livePanel'){$('liveInfo').textContent=uiText(s);$('liveInfo').classList.toggle('error',err);updateLivePreview()}faceStatus(uiText(s));if(!$('roomPanel').hidden&&/zër|lexoj|leximi|shqiptim|modelin|audio|Dëgjo/i.test(s))setRoomStatus('roomSpeechInfo',s);const audio=$('audioStatus');if(result&&(/zër|lexoj|leximi|shqiptim|modelin|audio|Dëgjo/i.test(s)||err)) {audio.hidden=false;audio.textContent=uiText(s);audio.classList.toggle('error',err)}else{audio.hidden=true;audio.textContent=''}if(liveActive&&(err||/Fjalët janë paraprake|Kontrollo fjalët|Prek Dëgjo për të aktivizuar|Teksti u njoh. Prek|Mikrofoni u ndal/.test(s)))endLive(true,s);$('status').textContent=uiText(s);$('status').classList.toggle('error',err)}
-let playbackTimer=null;function stopSpeech(){voiceGeneration++;const sharedPlayer=$('voiceExportPlayer');if(sharedPlayer&&!sharedPlayer.paused)sharedPlayer.pause();clearTimeout(playbackTimer);playbackTimer=null;activeUtterance=null;if(piperPending){const job=piperPending;piperPending=null;piperWorker?.terminate();piperWorker=null;job.reject(Error('Anuluar'))}if(piperPlaybackReject){const reject=piperPlaybackReject;piperPlaybackReject=null;reject(Error('Anuluar'))}if(piperAudio){piperAudio.pause();piperAudio.onended=piperAudio.onerror=null;piperAudio=null}if(piperAudioURL){URL.revokeObjectURL(piperAudioURL);piperAudioURL=null}$('stopVoice').disabled=true;$('stopVoice').hidden=true;if('speechSynthesis'in window){try{speechSynthesis.cancel()}catch(e){}}}
+let playbackTimer=null;function stopSpeech(preserveShared=false){voiceGeneration++;const sharedPlayer=$('voiceExportPlayer');if(!preserveShared&&sharedPlayer&&!sharedPlayer.paused)sharedPlayer.pause();clearTimeout(playbackTimer);playbackTimer=null;activeUtterance=null;if(piperPending){const job=piperPending;piperPending=null;piperWorker?.terminate();piperWorker=null;job.reject(Error('Anuluar'))}if(piperPlaybackReject){const reject=piperPlaybackReject;piperPlaybackReject=null;reject(Error('Anuluar'))}if(piperAudio){piperAudio.pause();piperAudio.onended=piperAudio.onerror=null;piperAudio=null}if(piperAudioURL){URL.revokeObjectURL(piperAudioURL);piperAudioURL=null}$('stopVoice').disabled=true;$('stopVoice').hidden=true;if('speechSynthesis'in window){try{speechSynthesis.cancel()}catch(e){}}}
 function setMicVisual(side,state,sound=false){const button=$(side+'Mic');button.dataset.mic=state;button.dataset.sound=String(sound);button.classList.toggle('active',state!=='idle');button.setAttribute('aria-pressed',String(state!=='idle'));$(side+'MicState').textContent=state==='opening'?uiText('Duke u hapur…'):state==='listening'?(sound?uiText('Po flet…'):uiText('Po dëgjoj…')):'';if(liveActive){$('liveSpeaker').textContent=name(side==='left'?left:right);$('livePanel').dataset.listening=String(state==='opening'||state==='listening')}}
 let recSide=null,recognitionTimer=null;
 function resetRecordingUI(){clearTimeout(recognitionTimer);recognitionTimer=null;recSide=null;$('source').dataset.dictating='false';for(const side of ['left','right'])setMicVisual(side,'idle')}
@@ -566,7 +566,13 @@ function voiceExportReset(){
   $('voiceExportPanel').hidden=true;$('voiceExportCopyHint').hidden=true;$('voiceExportCopyHint').textContent='';$('voiceExportShare').disabled=$('voiceExportSave').disabled=$('voiceExportCopy').disabled=$('voiceExportText').disabled=$('voiceExportBoth').disabled=true;
 }
 function voiceExportSetLanguage(code){voiceExportReset();$('shareChoice').hidden=true;voiceExportLang=code||'';$('voiceExportToggle').disabled=!result||!voiceExportLang}
-function voiceExportFilename(text){return 'MobTranslate-'+new Date().toISOString().replace(/[:.]/g,'-')+'.wav'}
+function voiceExportFilename(text){
+  let name=String(text||'').normalize('NFC').replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g,' ').replace(/\s+/gu,' ').trim().replace(/[. ]+$/u,'');
+  const enc=new TextEncoder();let out='';for(const ch of name){if(enc.encode(out+ch).length>180)break;out+=ch}
+  out=out.trim().replace(/[. ]+$/u,'');
+  if(!out||/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(out))out='MobTranslate'+(out?' '+out:'');
+  return out+'.wav';
+}
 function voiceExportTitleChunk(text){
   // RIFF LIST/INFO INAM title; audio PCM is unchanged.
   const bytes=new TextEncoder().encode(String(text||'').replace(/\u0000/g,''));
@@ -740,7 +746,7 @@ async function speak(){
     if(generation===voiceGeneration){$('voiceExportPanel').hidden=false;$('stopVoice').disabled=true;$('stopVoice').hidden=true;status('Audio gati. Prek Dëgjo ose Play për ta nisur.')}
   }
 }
-$('voiceExportPlayer').addEventListener('play',()=>{const p=$('voiceExportPlayer');p.playbackRate=1;p.volume=1;$('stopVoice').disabled=false;$('stopVoice').hidden=false});
+$('voiceExportPlayer').addEventListener('play',()=>{if(activeUtterance||piperPending||piperAudio)stopSpeech(true);const p=$('voiceExportPlayer');p.playbackRate=1;p.volume=1;$('stopVoice').disabled=false;$('stopVoice').hidden=false});
 $('voiceExportPlayer').addEventListener('ended',()=>{if(voiceExportState)finishSpeech(voiceGeneration)});
 $('voiceExportNative').onclick=()=>{if(result){stopRec();playVoice(result,voiceExportLang||dst())}};
 
