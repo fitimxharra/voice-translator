@@ -11,7 +11,7 @@ const root=path.join(__dirname,'..');
  const self={registration:{scope:'https://example.test/'},addEventListener:(name,fn)=>events[name]=fn,skipWaiting:async()=>{skipped=true}};
  const caches={open:async()=>cache};
  new Function('self','caches','URL',sw)(self,caches,URLImpl);
- let promise;events.install({waitUntil:p=>promise=p});await promise;assert(skipped&&cache.core.includes('./index.html')&&cache.core.includes('./ui-locales.js?v=10.13')&&cache.optional.some(x=>x.includes('flags/al.svg')),'optional error blocks install');results.push('PASS optional missing flag does not prevent SW install');
+ let promise;events.install({waitUntil:p=>promise=p});await promise;assert(skipped&&cache.core.includes('./index.html')&&cache.core.includes('./ui-locales.js?v=10.14')&&cache.optional.some(x=>x.includes('flags/al.svg')),'optional error blocks install');results.push('PASS optional missing flag does not prevent SW install');
  // Critical resource failure must still reject install.
  skipped=false;cache.addAll=async()=>{throw Error('critical missing')};events.install({waitUntil:p=>promise=p});let failed=false;try{await promise}catch{failed=true}assert(failed&&!skipped,'core shell must be atomic');results.push('PASS missing critical resource prevents incomplete SW activation');
  // Exact production live mode routing with missing SpeechRecognition and supported/unsupported local languages.
