@@ -4,7 +4,30 @@ declare(strict_types=1);
 function mt_config(): array {
     $root=realpath($_SERVER['DOCUMENT_ROOT']??'');
     if(!$root) throw new RuntimeException('Server configuration missing');
-    $file=realpath(dirname($root).'/mobtranslate-engine-config.php');
+    // Staging only: anonymous free MyMemory with persistent quota ledger.
+    // Paid providers remain disabled; existing private configuration is never replaced.
+    $configPath=dirname($root).'/mobtranslate-engine-config.php';
+    if(!file_exists($configPath)&&($_SERVER['HTTP_HOST']??'')==='frugal-aqua-gaur-56.hostingersite.com'){
+        $private=dirname($root).'/.mobtranslate-private';
+        if(!is_dir($private)&&!@mkdir($private,0700)&&!is_dir($private))throw new RuntimeException('Private storage unavailable');
+        $privateReal=realpath($private);
+        if(!$privateReal||$privateReal===$root||str_starts_with($privateReal,$root.'/')||!is_writable($privateReal))throw new RuntimeException('Private storage unavailable');
+        $lock=fopen($privateReal.'/setup.lock','c');
+        if(!$lock||!flock($lock,LOCK_EX))throw new RuntimeException('Setup lock unavailable');
+        $tmp=null;
+        try{
+            clearstatcache(true,$configPath);
+            if(!file_exists($configPath)){
+                if(file_exists($privateReal.'/initialized')||file_exists($privateReal.'/ledger.json'))throw new RuntimeException('Restore private configuration');
+                $initial=['secret'=>bin2hex(random_bytes(32)),'data_dir'=>$privateReal,'origins'=>['https://frugal-aqua-gaur-56.hostingersite.com'],'mymemory_allowed'=>true,'mymemory_limit'=>4500,'requests_per_minute'=>15,'cache_allowed_providers'=>[]];
+                $tmp=tempnam(dirname($root),'.mt-config-');if(!$tmp)throw new RuntimeException('Setup unavailable');
+                chmod($tmp,0600);$contents="<?php\nreturn ".var_export($initial,true).";\n";
+                if(file_put_contents($tmp,$contents,LOCK_EX)!==strlen($contents)||!rename($tmp,$configPath))throw new RuntimeException('Setup unavailable');
+                $tmp=null;
+            }
+        }finally{if($tmp&&is_file($tmp))@unlink($tmp);flock($lock,LOCK_UN);fclose($lock);}
+    }
+    $file=realpath($configPath);
     if(!$file || str_starts_with($file,$root.'/')) throw new RuntimeException('Engine not configured');
     $c=require $file;
     if(!is_array($c)||strlen((string)($c['secret']??''))<32) throw new RuntimeException('Engine not configured');
