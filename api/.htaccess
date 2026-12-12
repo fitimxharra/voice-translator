@@ -1,0 +1,4 @@
+Options -Indexes
+<Files "engine-lib.php">
+  Require all denied
+</Files>
