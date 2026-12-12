@@ -19,7 +19,7 @@ function mt_config(): array {
             clearstatcache(true,$configPath);
             if(!file_exists($configPath)){
                 if(file_exists($privateReal.'/initialized')||file_exists($privateReal.'/ledger.json'))throw new RuntimeException('Restore private configuration');
-                $initial=['secret'=>bin2hex(random_bytes(32)),'data_dir'=>$privateReal,'origins'=>['https://frugal-aqua-gaur-56.hostingersite.com'],'mymemory_allowed'=>true,'mymemory_limit'=>4500,'requests_per_minute'=>15,'cache_allowed_providers'=>[]];
+                $initial=['secret'=>bin2hex(random_bytes(32)),'data_dir'=>$privateReal,'origins'=>['https://frugal-aqua-gaur-56.hostingersite.com'],'mymemory_allowed'=>true,'mymemory_limit'=>50000,'requests_per_minute'=>15,'cache_allowed_providers'=>[]];
                 $tmp=tempnam(dirname($root),'.mt-config-');if(!$tmp)throw new RuntimeException('Setup unavailable');
                 chmod($tmp,0600);$contents="<?php\nreturn ".var_export($initial,true).";\n";
                 if(file_put_contents($tmp,$contents,LOCK_EX)!==strlen($contents)||!rename($tmp,$configPath))throw new RuntimeException('Setup unavailable');
@@ -33,11 +33,20 @@ function mt_config(): array {
     if(!is_array($c)||strlen((string)($c['secret']??''))<32) throw new RuntimeException('Engine not configured');
     $dir=realpath((string)($c['data_dir']??''));
     if(!$dir||$dir===$root||str_starts_with($dir,$root.'/')||!is_writable($dir)) throw new RuntimeException('Private storage not configured');
+    // Upgrade the previous staging bootstrap's 4500-byte cap without resetting usage.
+    // mt_limits still clamps anonymous requests to 5000; the 50000 tier needs a valid contact email.
+    if(($_SERVER['HTTP_HOST']??'')==='frugal-aqua-gaur-56.hostingersite.com'
+        &&($c['origins']??[])===['https://frugal-aqua-gaur-56.hostingersite.com']
+        &&($c['mymemory_allowed']??false)===true
+        &&($c['mymemory_limit']??null)===4500
+        &&$dir===realpath(dirname($root).'/.mobtranslate-private')){
+        $c['mymemory_limit']=50000;
+    }
     $c['data_dir']=$dir;return $c;
 }
 function mt_limits(array $c): array {
     $mm=filter_var($c['mymemory_email']??'',FILTER_VALIDATE_EMAIL)?50000:5000;
-    return ['azure'=>max(0,min(2000000,(int)($c['azure_limit']??1900000))), 'google'=>max(0,min(500000,(int)($c['google_limit']??475000))), 'mymemory'=>max(0,min($mm,(int)($c['mymemory_limit']??$mm))), 'vision'=>max(0,min(1000,(int)($c['vision_limit']??950)))];
+    return ['azure'=>max(0,min(2000000,(int)($c['azure_limit']??2000000))), 'google'=>max(0,min(500000,(int)($c['google_limit']??500000))), 'mymemory'=>max(0,min($mm,(int)($c['mymemory_limit']??$mm))), 'vision'=>max(0,min(1000,(int)($c['vision_limit']??1000)))];
 }
 function mt_enabled(array $c,string $p): bool {
     return match($p){'azure'=>!empty($c['azure_key'])&&($c['azure_f0_confirmed']??false)===true,'google'=>!empty($c['google_translate_key'])&&($c['google_credit_confirmed']??false)===true,'vision'=>!empty($c['google_vision_key'])&&($c['vision_free_confirmed']??false)===true,'mymemory'=>($c['mymemory_allowed']??false)===true,default=>false};
