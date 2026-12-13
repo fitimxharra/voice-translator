@@ -118,8 +118,38 @@ function mt_translate_provider(array $c,string $p,string $text,string $a,string 
     else {$q=['q'=>$text,'langpair'=>$a.'|'.$b,'mt'=>1];if(filter_var($c['mymemory_email']??'',FILTER_VALIDATE_EMAIL))$q['de']=$c['mymemory_email'];$d=mt_http('https://api.mymemory.translated.net/get?'.http_build_query($q),null);if((int)($d['responseStatus']??0)!==200||!empty($d['quotaFinished']))throw new RuntimeException('MyMemory unavailable');$v=html_entity_decode((string)($d['responseData']['translatedText']??''),ENT_QUOTES|ENT_HTML5,'UTF-8');}
     if(!is_string($v)||trim($v)==='')throw new RuntimeException('Empty response');return $v;
 }
+
+/* Trusted, owner-operated HTTPS endpoints only; never accept a URL from a client.
+ * An explicit enabled flag and a secret are required. No public community endpoints.
+ */
+function mt_selfhost_config(array $c,string $p): ?array {
+    $v=$c['selfhost'][$p]??null;
+    if(!is_array($v)||($v['enabled']??false)!==true||!is_string($v['url']??null)||!is_string($v['key']??null)||strlen($v['key'])<24)return null;
+    $u=parse_url($v['url']);if(!$u||($u['scheme']??'')!=='https'||empty($u['host'])||isset($u['user'])||isset($u['pass'])||isset($u['query'])||isset($u['fragment'])||filter_var($u['host'],FILTER_VALIDATE_IP))return null;
+    if(!is_array($v['pairs']??null))return null;
+    return $v;
+}
+function mt_selfhost_translate(array $c,string $p,string $text,string $a,string $b): ?string {
+    $v=mt_selfhost_config($c,$p);if(!$v||!in_array($a.'-'.$b,$v['pairs'],true))return null;
+    $body=['q'=>$text,'source'=>$a,'target'=>$b,'format'=>'text'];
+    $headers=[];
+    if($p==='libretranslate')$body['api_key']=$v['key'];
+    else {$body['engine']=$p;$headers[]='Authorization: Bearer '.$v['key'];}
+    $r=mt_http(rtrim($v['url'],'/').'/translate',$body,$headers);
+    $t=$r['translatedText']??null;
+    return is_string($t)&&trim($t)!==''?$t:null;
+}
+
 function mt_translate(array $c,string $text,string $a,string $b,bool $allowCache=false,?callable $transport=null): array {
     if($a===$b)return ['text'=>$text,'provider'=>'identity','cached'=>false];$transport??='mt_translate_provider';
+    // Keep cloud quota ledger unchanged. Self-hosting has compute costs but no per-character API fees.
+    // Never use external self-hosted endpoints during injected-transport unit tests.
+    if($transport==='mt_translate_provider'){
+        foreach(['libretranslate','argos','opus'] as $p){
+            if(!mt_selfhost_config($c,$p))continue;
+            try{$v=mt_selfhost_translate($c,$p,$text,$a,$b);if($v!==null)return ['text'=>$v,'provider'=>$p,'cached'=>false];}catch(Throwable $e){continue;}
+        }
+    }
     foreach(['azure','google','mymemory'] as $p){if(!mt_enabled($c,$p)||($p==='mymemory'&&strlen($text)>500))continue;
         $key=mt_cache_key($c,$p,$a,$b,$text);if($allowCache&&($hit=mt_cache_get($c,$p,$key))!==null)return ['text'=>$hit,'provider'=>$p,'cached'=>true];
         // Azure conservative UTF-16 count; Google Unicode codepoints; MyMemory bytes (conservative).
