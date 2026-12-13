@@ -20,3 +20,6 @@ In private mobtranslate-engine-config.php outside public_html add a selfhost arr
 ```
 
 Only enable after deployment, license check, privacy review and live tests. No model requests are routed to inactive engines. MyMemory remains subject to its existing daily ledger. No change to Google/Azure activation rules. NLLB research CLI is deliberately isolated; CC-BY-NC-4.0, not for production or commercial use: https://huggingface.co/facebook/nllb-200-distilled-600M. Do not expose as an API or enable for the public app.
+
+## v10.23: M2M100 multilingual option
+Original model: https://huggingface.co/facebook/m2m100_418M (MIT); ONNX conversion: https://huggingface.co/Xenova/m2m100_418M. Source and target use M2M100 language codes. The opt-in browser download is large; use Wi-Fi and sufficient device memory. No automatic downloads or remote inference. Browser support and quality must be tested before production. NLLB remains isolated.
