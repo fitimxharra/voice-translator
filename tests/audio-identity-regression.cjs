@@ -18,6 +18,7 @@ const fs=require('node:fs');const path=require('node:path');
  function status(){}function voiceExportStatus(){}function voiceExportCopyNotice(){}function voiceExportCanShare(){return true}
  function finishSpeech(){}function playVoice(){throw Error('native path unexpectedly used')}
  function stopRec(){}function dst(){return 'de'}
+ function availableVoices(){return []}function activeVoice(){return null}
  function voiceExportCopyText(){return Promise.resolve(true)}
  function splitSpeech(){return ['One sentence.','Another sentence.']}
  `;
