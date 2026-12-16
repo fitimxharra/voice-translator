@@ -1,8 +1,8 @@
 /* Camera OCR deterministic regressions. Does not require a camera or external OCR data. */
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const start=html.indexOf('function cameraSize('),end=html.indexOf('async function scanPhoto()',start);
-const {cameraSize,cameraCandidate}=new Function(html.slice(start,end)+'\nreturn {cameraSize,cameraCandidate}')();
+const start=html.indexOf('function cameraSize('),end=html.indexOf('async function scanPhoto(',start);
+const {cameraSize,cameraCandidate,cameraTileLayout,cameraJoinTiles}=new Function(html.slice(start,end)+'\nreturn {cameraSize,cameraCandidate,cameraTileLayout,cameraJoinTiles}')();
 const [w,h]=cameraSize(3024,4032);assert(w*h<=6500000&&Math.max(w,h)<=3200);
 assert.deepEqual(cameraSize(500,1000),[1500,3000]);
 const result=(text,confidence)=>cameraCandidate({data:{text,confidence}});
@@ -15,3 +15,7 @@ assert.equal(full.text.split('\n').length,7);
 assert(html.includes('await run(tall?4:6,1)')&&html.includes('await run(tall?6:3,0)'));
 assert(html.includes("preserve_interword_spaces:'1'"));
 console.log('PASS camera size limits, small image upscale, receipt completeness, garbage rejection, line order and multi-pass configuration');
+
+const tiles=cameraTileLayout(1500,6000);assert.equal(tiles[0].y,0);assert.equal(tiles.at(-1).y+tiles.at(-1).h,6000);assert(tiles.every((t,i)=>!i||t.y<=tiles[i-1].y+tiles[i-1].h));
+const joined=cameraJoinTiles([result('MARKET\nMILK 22,00\nBREAD 10,00',86),result('BREAD 10,00\nCHEESE 55,00\nTOTAL 87,00',83)]);assert.equal(joined.text.split('\n').length,5);assert(joined.text.includes('TOTAL 87,00'));
+assert(html.includes('scanPhoto(true)'));console.log('PASS strip coverage, overlap deduplication and one-click wiring');
