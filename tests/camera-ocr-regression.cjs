@@ -31,3 +31,6 @@ console.log('PASS adjustable reader: preserves digits, punctuation, source text 
 
 assert.equal(cameraJoinTiles([result('MARKET\nMILK 22,00',86),result('M1LK 22,00\nTOTAL 22,00',83)]).unmatched,1);
 assert(html.includes('combined.unmatched===0'));
+
+assert(html.includes('shouldTranslate=autoTranslate&&cameraCanTranslate'));
+assert(html.includes('if(cameraResultLang)$(\'cameraResultBox\').scrollIntoView'));
