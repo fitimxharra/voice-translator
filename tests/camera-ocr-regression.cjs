@@ -34,3 +34,9 @@ assert(html.includes('combined.unmatched===0'));
 
 assert(html.includes('shouldTranslate=autoTranslate&&cameraCanTranslate'));
 assert(html.includes('if(cameraResultLang)$(\'cameraResultBox\').scrollIntoView'));
+
+const parseVision=new Function(html.slice(html.indexOf('function cameraVisionResult('),html.indexOf('async function cameraReadVision('))+';return cameraVisionResult')();
+assert.equal(parseVision('{"original":"SÜT 22,00","translation":"QUMËSHT 22,00"}').translation,'QUMËSHT 22,00');
+assert.equal(parseVision('{"original":"[unclear]","translation":"[unclear]"}'),null);
+assert.equal(parseVision('bad JSON'),null);
+assert(html.includes('return cameraCloudRead()'));console.log('PASS vision parsing and cloud-first routing');
