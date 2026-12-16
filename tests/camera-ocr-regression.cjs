@@ -28,3 +28,6 @@ assert.equal(cleanReader.replace(/\s/g,''),rawReader.replace(/\s/g,''));
 assert(cameraLooksReceipt(cleanReader));assert(!cameraLooksReceipt('Hello\nThis is a paragraph.'));
 assert(html.includes('cameraRawText=best.text'));assert(html.includes('cameraDownloadWord'));
 console.log('PASS adjustable reader: preserves digits, punctuation, source text and receipt line detection');
+
+assert.equal(cameraJoinTiles([result('MARKET\nMILK 22,00',86),result('M1LK 22,00\nTOTAL 22,00',83)]).unmatched,1);
+assert(html.includes('combined.unmatched===0'));
