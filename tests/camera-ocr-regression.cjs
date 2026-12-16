@@ -19,3 +19,12 @@ console.log('PASS camera size limits, small image upscale, receipt completeness,
 const tiles=cameraTileLayout(1500,6000);assert.equal(tiles[0].y,0);assert.equal(tiles.at(-1).y+tiles.at(-1).h,6000);assert(tiles.every((t,i)=>!i||t.y<=tiles[i-1].y+tiles[i-1].h));
 const joined=cameraJoinTiles([result('MARKET\nMILK 22,00\nBREAD 10,00',86),result('BREAD 10,00\nCHEESE 55,00\nTOTAL 87,00',83)]);assert.equal(joined.text.split('\n').length,5);assert(joined.text.includes('TOTAL 87,00'));
 assert(html.includes('scanPhoto(true)'));console.log('PASS strip coverage, overlap deduplication and one-click wiring');
+
+const readerStart=html.indexOf('function cameraCleanText('),readerEnd=html.indexOf('function cameraReaderContent(',readerStart);
+const {cameraCleanText,cameraLooksReceipt}=new Function(html.slice(readerStart,readerEnd)+';return {cameraCleanText,cameraLooksReceipt}')();
+const rawReader='  1,000 KG\tAPPLE  67.93\n\n\n2.000 COPË  599,90\n0.598 KG 225.85\nTOTAL 655,89\nKDV 1';
+const cleanReader=cameraCleanText(rawReader);
+assert.equal(cleanReader.replace(/\s/g,''),rawReader.replace(/\s/g,''));
+assert(cameraLooksReceipt(cleanReader));assert(!cameraLooksReceipt('Hello\nThis is a paragraph.'));
+assert(html.includes('cameraRawText=best.text'));assert(html.includes('cameraDownloadWord'));
+console.log('PASS adjustable reader: preserves digits, punctuation, source text and receipt line detection');
