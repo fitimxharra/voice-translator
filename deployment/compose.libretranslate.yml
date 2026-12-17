@@ -1,0 +1,15 @@
+services:
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      LT_LOAD_ONLY: "en,sq,tr,de,fr,it,es,el"
+      LT_DISABLE_FILES_TRANSLATION: "true"
+      LT_THREADS: "2"
+      LT_CHAR_LIMIT: "2000"
+    volumes:
+      - models:/home/libretranslate/.local
+volumes:
+  models:
