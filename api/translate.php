@@ -10,7 +10,19 @@ $c=($path&&is_file($path)&&is_readable($path)&&!str_starts_with($path,$root.DIRE
 if(!is_array($c))$c=[];
 $lt=$c['libretranslate']??[];$url=is_array($lt)?($lt['url']??''):'';
 $enabled=extension_loaded('curl')&&is_string($url)&&($lt['enabled']??false)===true&&($lt['self_hosted_no_billing']??false)===true&&preg_match('~^(https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?|http://127\\.0\\.0\\.1:[0-9]{1,5})/translate$~D',$url);
-$events=['visit','mymemory','apertium','cache','device','offline','libretranslate'];
+$lara=$c['lara']??[];$laraEnabled=is_array($lara)&&($lara['enabled']??false)===true&&($lara['free_plan_only']??false)===true&&is_string($lara['id']??null)&&strlen($lara['id'])>8&&is_string($lara['secret']??null)&&strlen($lara['secret'])>8&&is_file($dir.'/mobtranslate-lara/vendor/autoload.php');
+function laraReserve(string $dir,int $n):bool{
+ $file=$dir.'/mobtranslate-lara-quota.json';if(is_link($file))return false;$f=@fopen($file,'c+');if(!$f||!flock($f,LOCK_EX)){if($f)fclose($f);return false;}@chmod($file,0600);
+ try{$raw=stream_get_contents($f,4096);$d=$raw===''?[]:json_decode($raw,true);if(!is_array($d))return false;
+ $month=gmdate('Y-m');$used=($d['month']??'')===$month?(int)($d['bytes']??0):0;if($used<0||$used+$n>9000)return false;
+ $out=json_encode(['month'=>$month,'bytes'=>$used+$n]);rewind($f);return ftruncate($f,0)&&fwrite($f,$out)===strlen($out)&&fflush($f);
+ }finally{flock($f,LOCK_UN);fclose($f);}
+}
+function laraTranslate(array $v,string $dir,string $t,string $a,string $b):?string{
+ if(!laraReserve($dir,strlen($t)))return null;
+ try{require_once $dir.'/mobtranslate-lara/vendor/autoload.php';$sdk=new \Lara\Translator(new \Lara\LaraCredentials($v['id'],$v['secret']));$options=new \Lara\TranslateOptions(['timeoutInMillis'=>7000]);$result=$sdk->translate($t,$a,$b,$options);$out=$result->getTranslation();return is_string($out)&&trim($out)!==''?$out:null;}catch(\Throwable $e){return null;}
+}
+$events=['visit','mymemory','apertium','cache','device','offline','libretranslate','lara'];
 function meter(string $dir,string $event,int $n,bool $reserve=false):bool{
  $file=$dir.'/mobtranslate-free-stats.json';if(is_link($file))return false;$f=@fopen($file,'c+');if(!$f||!flock($f,LOCK_EX)){if($f)fclose($f);return false;}@chmod($file,0600);
  $raw=stream_get_contents($f,131073);$d=$raw===''?[]:json_decode($raw,true);if(!is_array($d)){fclose($f);return false;}
@@ -28,20 +40,22 @@ if($method==='GET'){
   if(!is_string($hash)||strlen($hash)<30||!is_string($user))reply(503,['error'=>'Private dashboard not configured']);
   if(!hash_equals($user,(string)($_SERVER['PHP_AUTH_USER']??''))||!password_verify((string)($_SERVER['PHP_AUTH_PW']??''),$hash)){header('WWW-Authenticate: Basic realm="MobTranslate private statistics"');reply(401,['error'=>'Authentication required']);}
   $file=$dir.'/mobtranslate-free-stats.json';$raw=!is_link($file)&&is_file($file)?@file_get_contents($file,false,null,0,131072):false;$d=is_string($raw)?json_decode($raw,true):null;
-  reply(200,['day'=>gmdate('Y-m-d'),'stats'=>is_array($d)&&($d['day']??'')===gmdate('Y-m-d')?$d:[],'libretranslate_configured'=>$enabled,'note'=>'Approximate anonymous browser-reported events; not unique visitors or provider quotas. LibreTranslate counter counts attempted requests.']);
+  reply(200,['day'=>gmdate('Y-m-d'),'stats'=>is_array($d)&&($d['day']??'')===gmdate('Y-m-d')?$d:[],'libretranslate_configured'=>$enabled,'lara_configured'=>$laraEnabled,'note'=>'Approximate anonymous browser-reported events; not unique visitors or provider quotas. LibreTranslate counter counts attempted requests.']);
  }
- reply(200,['available'=>$enabled,'paid_providers'=>false]);
+ reply(200,['available'=>$enabled||$laraEnabled,'providers'=>['libretranslate'=>$enabled,'lara'=>$laraEnabled],'paid_providers'=>false]);
 }
 if($method!=='POST')reply(405,['error'=>'POST required']);
 $host=strtolower($_SERVER['HTTP_HOST']??'');if(!in_array($host,['mobtranslate.app','www.mobtranslate.app'],true)||($_SERVER['HTTP_ORIGIN']??'')!=='https://'.$host)reply(403,['error'=>'Origin denied']);
 $raw=file_get_contents('php://input',false,null,0,16001);if(!is_string($raw)||strlen($raw)>16000)reply(413,['error'=>'Too large']);$d=json_decode($raw,true);if(!is_array($d))reply(400,['error'=>'Invalid JSON']);
 if(isset($d['event'])){$e=$d['event'];$n=$d['characters']??0;if(!is_string($e)||!in_array($e,array_slice($events,0,6),true)||!is_int($n)||$n<0||$n>12000)reply(400,['error'=>'Invalid event']);if(!meter($dir,$e,$n))reply(429,['error'=>'Stats capped']);reply(200,['ok'=>true]);}
-if(!$enabled)reply(503,['error'=>'Self-hosted translation not configured']);
+if(!$enabled&&!$laraEnabled)reply(503,['error'=>'Free server translation not configured']);
 $t=$d['text']??null;$a=$d['source']??null;$b=$d['target']??null;
 if(!is_string($t)||!is_string($a)||!is_string($b)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$a)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$b)||trim($t)===''||strlen($t)>2000)reply(400,['error'=>'Invalid input']);
 if($a===$b)reply(200,['translation'=>$t]);
-if(!meter($dir,'libretranslate',strlen($t),true))reply(429,['error'=>'Server capacity protection']);
-$payload=['q'=>$t,'source'=>$a,'target'=>$b,'format'=>'text'];if(is_string($lt['api_key']??null)&&$lt['api_key']!=='')$payload['api_key']=$lt['api_key'];
-$ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>12,CURLOPT_FOLLOWLOCATION=>false]);$body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
-if(!is_string($body)||$status!==200||strlen($body)>100000)reply(503,['error'=>'Self-hosted engine unavailable']);
-$res=json_decode($body,true);$out=$res['translatedText']??null;if(!is_string($out)||trim($out)==='')reply(503,['error'=>'Empty translation']);reply(200,['translation'=>$out,'provider'=>'libretranslate']);
+if($enabled&&meter($dir,'libretranslate',strlen($t),true)){
+ $payload=['q'=>$t,'source'=>$a,'target'=>$b,'format'=>'text'];if(is_string($lt['api_key']??null)&&$lt['api_key']!=='')$payload['api_key']=$lt['api_key'];
+ $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>2,CURLOPT_TIMEOUT=>7,CURLOPT_FOLLOWLOCATION=>false]);$body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
+ if(is_string($body)&&$status===200&&strlen($body)<=100000){$res=json_decode($body,true);$out=$res['translatedText']??null;if(is_string($out)&&trim($out)!=='')reply(200,['translation'=>$out,'provider'=>'libretranslate']);}
+}
+if($laraEnabled&&meter($dir,'lara',strlen($t),true)){$out=laraTranslate($lara,$dir,$t,$a,$b);if($out!==null)reply(200,['translation'=>$out,'provider'=>'lara']);}
+reply(429,['error'=>'Free server providers unavailable or capped']);
