@@ -22,14 +22,29 @@ function laraTranslate(array $v,string $dir,string $t,string $a,string $b):?stri
  if(!laraReserve($dir,strlen($t)))return null;
  try{require_once $dir.'/mobtranslate-lara/vendor/autoload.php';$sdk=new \Lara\Translator(new \Lara\LaraCredentials($v['id'],$v['secret']));$options=new \Lara\TranslateOptions(['timeoutInMillis'=>7000]);$result=$sdk->translate($t,$a,$b,$options);$out=$result->getTranslation();return is_string($out)&&trim($out)!==''?$out:null;}catch(\Throwable $e){return null;}
 }
-$events=['visit','mymemory','apertium','cache','device','offline','libretranslate','lara'];
+$cf=$c['cloudflare']??[];
+$cfEnabled=extension_loaded('curl')&&is_array($cf)&&($cf['enabled']??false)===true&&($cf['free_plan_only']??false)===true&&is_string($cf['account_id']??null)&&preg_match('/^[a-f0-9]{32}$/Di',$cf['account_id'])&&is_string($cf['token']??null)&&preg_match('/^[A-Za-z0-9_-]{20,200}$/D',$cf['token']);
+function cfTranslate(array $cf,string $t,string $a,string $b):?string{
+ $codes=explode(' ','af am ar ast az ba be bg bn br bs ca ceb cs cy da de el en es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no ns oc or pa pl ps pt ro ru sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zh zu');
+ $map=['fil'=>'tl','nb'=>'no','iw'=>'he','jw'=>'jv','zh-CN'=>'zh','zh-TW'=>'zh'];$a=$map[$a]??$a;$b=$map[$b]??$b;
+ if(!in_array($a,$codes,true)||!in_array($b,$codes,true))return null;
+ $url='https://api.cloudflare.com/client/v4/accounts/'.$cf['account_id'].'/ai/run/@cf/meta/m2m100-1.2b';
+ $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(['text'=>$t,'source_lang'=>$a,'target_lang'=>$b]),CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.$cf['token']],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>12,CURLOPT_FOLLOWLOCATION=>false]);
+ $raw=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
+ if(!is_string($raw)||$status!==200||strlen($raw)>100000)return null;
+ $d=json_decode($raw,true);$out=$d['result']['translated_text']??null;
+ if(($d['success']??false)!==true||!is_string($out)||trim($out)==='')return null;
+ if($b==='sr'){$out=strtr($out,['А'=>'A','Б'=>'B','В'=>'V','Г'=>'G','Д'=>'D','Ђ'=>'Đ','Е'=>'E','Ж'=>'Ž','З'=>'Z','И'=>'I','Ј'=>'J','К'=>'K','Л'=>'L','Љ'=>'Lj','М'=>'M','Н'=>'N','Њ'=>'Nj','О'=>'O','П'=>'P','Р'=>'R','С'=>'S','Т'=>'T','Ћ'=>'Ć','У'=>'U','Ф'=>'F','Х'=>'H','Ц'=>'C','Ч'=>'Č','Џ'=>'Dž','Ш'=>'Š','а'=>'a','б'=>'b','в'=>'v','г'=>'g','д'=>'d','ђ'=>'đ','е'=>'e','ж'=>'ž','з'=>'z','и'=>'i','ј'=>'j','к'=>'k','л'=>'l','љ'=>'lj','м'=>'m','н'=>'n','њ'=>'nj','о'=>'o','п'=>'p','р'=>'r','с'=>'s','т'=>'t','ћ'=>'ć','у'=>'u','ф'=>'f','х'=>'h','ц'=>'c','ч'=>'č','џ'=>'dž','ш'=>'š']);}
+ return $out;
+}
+$events=['visit','mymemory','apertium','cache','device','offline','libretranslate','lara','cloudflare'];
 function meter(string $dir,string $event,int $n,bool $reserve=false):bool{
  $file=$dir.'/mobtranslate-free-stats.json';if(is_link($file))return false;$f=@fopen($file,'c+');if(!$f||!flock($f,LOCK_EX)){if($f)fclose($f);return false;}@chmod($file,0600);
  $raw=stream_get_contents($f,131073);$d=$raw===''?[]:json_decode($raw,true);if(!is_array($d)){fclose($f);return false;}
  $day=gmdate('Y-m-d');$minute=intdiv(time(),60);
  if(($d['day']??'')!==$day)$d=['day'=>$day,'events'=>[],'characters'=>[],'minute'=>$minute,'rate'=>0];
  if(($d['minute']??-1)!==$minute){$d['minute']=$minute;$d['rate']=0;}
- if(($d['rate']??0)>=120||($reserve&&($d['events'][$event]??0)>=3000)){fclose($f);return false;}
+ if(($d['rate']??0)>=120||($reserve&&($d['events'][$event]??0)>=($event==='cloudflare'?300:3000))){fclose($f);return false;}
  $d['rate']=($d['rate']??0)+1;$d['events'][$event]=($d['events'][$event]??0)+1;$d['characters'][$event]=($d['characters'][$event]??0)+$n;
  $out=json_encode($d);rewind($f);$ok=ftruncate($f,0)&&fwrite($f,$out)===strlen($out)&&fflush($f);flock($f,LOCK_UN);fclose($f);return $ok;
 }
@@ -40,18 +55,19 @@ if($method==='GET'){
   if(!is_string($hash)||strlen($hash)<30||!is_string($user))reply(503,['error'=>'Private dashboard not configured']);
   if(!hash_equals($user,(string)($_SERVER['PHP_AUTH_USER']??''))||!password_verify((string)($_SERVER['PHP_AUTH_PW']??''),$hash)){header('WWW-Authenticate: Basic realm="MobTranslate private statistics"');reply(401,['error'=>'Authentication required']);}
   $file=$dir.'/mobtranslate-free-stats.json';$raw=!is_link($file)&&is_file($file)?@file_get_contents($file,false,null,0,131072):false;$d=is_string($raw)?json_decode($raw,true):null;
-  reply(200,['day'=>gmdate('Y-m-d'),'stats'=>is_array($d)&&($d['day']??'')===gmdate('Y-m-d')?$d:[],'libretranslate_configured'=>$enabled,'lara_configured'=>$laraEnabled,'note'=>'Approximate anonymous browser-reported events; not unique visitors or provider quotas. LibreTranslate counter counts attempted requests.']);
+  reply(200,['day'=>gmdate('Y-m-d'),'stats'=>is_array($d)&&($d['day']??'')===gmdate('Y-m-d')?$d:[],'libretranslate_configured'=>$enabled,'lara_configured'=>$laraEnabled,'cloudflare_configured'=>$cfEnabled,'note'=>'Approximate anonymous browser-reported events; not unique visitors or provider quotas. LibreTranslate counter counts attempted requests.']);
  }
- reply(200,['available'=>$enabled||$laraEnabled,'providers'=>['libretranslate'=>$enabled,'lara'=>$laraEnabled],'paid_providers'=>false]);
+ reply(200,['available'=>$enabled||$laraEnabled||$cfEnabled,'providers'=>['libretranslate'=>$enabled,'lara'=>$laraEnabled,'cloudflare'=>$cfEnabled],'paid_providers'=>false]);
 }
 if($method!=='POST')reply(405,['error'=>'POST required']);
 $host=strtolower($_SERVER['HTTP_HOST']??'');if(!in_array($host,['mobtranslate.app','www.mobtranslate.app'],true)||($_SERVER['HTTP_ORIGIN']??'')!=='https://'.$host)reply(403,['error'=>'Origin denied']);
 $raw=file_get_contents('php://input',false,null,0,16001);if(!is_string($raw)||strlen($raw)>16000)reply(413,['error'=>'Too large']);$d=json_decode($raw,true);if(!is_array($d))reply(400,['error'=>'Invalid JSON']);
 if(isset($d['event'])){$e=$d['event'];$n=$d['characters']??0;if(!is_string($e)||!in_array($e,array_slice($events,0,6),true)||!is_int($n)||$n<0||$n>12000)reply(400,['error'=>'Invalid event']);if(!meter($dir,$e,$n))reply(429,['error'=>'Stats capped']);reply(200,['ok'=>true]);}
-if(!$enabled&&!$laraEnabled)reply(503,['error'=>'Free server translation not configured']);
+if(!$enabled&&!$laraEnabled&&!$cfEnabled)reply(503,['error'=>'Free server translation not configured']);
 $t=$d['text']??null;$a=$d['source']??null;$b=$d['target']??null;
 if(!is_string($t)||!is_string($a)||!is_string($b)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$a)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$b)||trim($t)===''||strlen($t)>2000)reply(400,['error'=>'Invalid input']);
 if($a===$b)reply(200,['translation'=>$t]);
+if($cfEnabled&&meter($dir,'cloudflare',strlen($t),true)){$out=cfTranslate($cf,$t,$a,$b);if($out!==null)reply(200,['translation'=>$out,'provider'=>'cloudflare']);}
 if($enabled&&meter($dir,'libretranslate',strlen($t),true)){
  $payload=['q'=>$t,'source'=>$a,'target'=>$b,'format'=>'text'];if(is_string($lt['api_key']??null)&&$lt['api_key']!=='')$payload['api_key']=$lt['api_key'];
  $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>2,CURLOPT_TIMEOUT=>7,CURLOPT_FOLLOWLOCATION=>false]);$body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
