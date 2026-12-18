@@ -8,6 +8,12 @@ $root=realpath($_SERVER['DOCUMENT_ROOT']??'');if(!$root)reply(503,['error'=>'Hos
 $dir=dirname($root);$path=realpath($dir.'/mobtranslate-translation-config.php');
 $c=($path&&is_file($path)&&is_readable($path)&&!str_starts_with($path,$root.DIRECTORY_SEPARATOR))?require $path:[];
 if(!is_array($c))$c=[];
+// Read the contact only from private hosting configuration.
+$legacyPath=realpath($dir.'/mobtranslate-engine-config.php');
+$legacy=($legacyPath&&is_file($legacyPath)&&is_readable($legacyPath)&&!str_starts_with($legacyPath,$root.DIRECTORY_SEPARATOR))?require $legacyPath:[];
+if(!is_array($legacy))$legacy=[];
+$contact=trim((string)($c['mymemory_email']??$legacy['mymemory_email']??getenv('MOBTRANSLATE_MYMEMORY_EMAIL')));
+$mmEnabled=extension_loaded('curl')&&filter_var($contact,FILTER_VALIDATE_EMAIL)&&($c['mymemory_allowed']??$legacy['mymemory_allowed']??true)===true;
 $lt=$c['libretranslate']??[];$url=is_array($lt)?($lt['url']??''):'';
 $enabled=extension_loaded('curl')&&is_string($url)&&($lt['enabled']??false)===true&&($lt['self_hosted_no_billing']??false)===true&&preg_match('~^(https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?|http://127\\.0\\.0\\.1:[0-9]{1,5})/translate$~D',$url);
 $lara=$c['lara']??[];$laraEnabled=is_array($lara)&&($lara['enabled']??false)===true&&($lara['free_plan_only']??false)===true&&is_string($lara['id']??null)&&strlen($lara['id'])>8&&is_string($lara['secret']??null)&&strlen($lara['secret'])>8&&is_file($dir.'/mobtranslate-lara/vendor/autoload.php');
@@ -44,7 +50,7 @@ function meter(string $dir,string $event,int $n,bool $reserve=false):bool{
  $day=gmdate('Y-m-d');$minute=intdiv(time(),60);
  if(($d['day']??'')!==$day)$d=['day'=>$day,'events'=>[],'characters'=>[],'minute'=>$minute,'rate'=>0];
  if(($d['minute']??-1)!==$minute){$d['minute']=$minute;$d['rate']=0;}
- if(($d['rate']??0)>=120||($reserve&&($d['events'][$event]??0)>=($event==='cloudflare'?300:3000))){fclose($f);return false;}
+ if(($d['rate']??0)>=120||($event==='shared_memory'&&($d['characters'][$event]??0)+$n>50000)||($reserve&&$event!=='shared_memory'&&($d['events'][$event]??0)>=($event==='cloudflare'?300:3000))){fclose($f);return false;}
  $d['rate']=($d['rate']??0)+1;$d['events'][$event]=($d['events'][$event]??0)+1;$d['characters'][$event]=($d['characters'][$event]??0)+$n;
  $out=json_encode($d);rewind($f);$ok=ftruncate($f,0)&&fwrite($f,$out)===strlen($out)&&fflush($f);flock($f,LOCK_UN);fclose($f);return $ok;
 }
@@ -57,15 +63,31 @@ if($method==='GET'){
   $file=$dir.'/mobtranslate-free-stats.json';$raw=!is_link($file)&&is_file($file)?@file_get_contents($file,false,null,0,131072):false;$d=is_string($raw)?json_decode($raw,true):null;
   reply(200,['day'=>gmdate('Y-m-d'),'stats'=>is_array($d)&&($d['day']??'')===gmdate('Y-m-d')?$d:[],'libretranslate_configured'=>$enabled,'lara_configured'=>$laraEnabled,'cloudflare_configured'=>$cfEnabled,'note'=>'Approximate anonymous browser-reported events; not unique visitors or provider quotas. LibreTranslate counter counts attempted requests.']);
  }
- reply(200,['available'=>$enabled||$laraEnabled||$cfEnabled,'writing'=>$cfEnabled,'providers'=>['libretranslate'=>$enabled,'lara'=>$laraEnabled,'cloudflare'=>$cfEnabled],'paid_providers'=>false]);
+ reply(200,['available'=>$enabled||$laraEnabled||$cfEnabled,'mymemory_shared'=>$mmEnabled,'writing'=>$cfEnabled,'providers'=>['libretranslate'=>$enabled,'lara'=>$laraEnabled,'cloudflare'=>$cfEnabled],'paid_providers'=>false]);
 }
 if($method!=='POST')reply(405,['error'=>'POST required']);
-$host=strtolower($_SERVER['HTTP_HOST']??'');if(!in_array($host,['mobtranslate.app','www.mobtranslate.app'],true)||($_SERVER['HTTP_ORIGIN']??'')!=='https://'.$host)reply(403,['error'=>'Origin denied']);
+$host=strtolower($_SERVER['HTTP_HOST']??'');if(!in_array($host,['mobtranslate.app','www.mobtranslate.app','frugal-aqua-gaur-56.hostingersite.com'],true)||($_SERVER['HTTP_ORIGIN']??'')!=='https://'.$host)reply(403,['error'=>'Origin denied']);
 $raw=file_get_contents('php://input',false,null,0,16001);if(!is_string($raw)||strlen($raw)>16000)reply(413,['error'=>'Too large']);$d=json_decode($raw,true);if(!is_array($d))reply(400,['error'=>'Invalid JSON']);
 if(isset($d['event'])){$e=$d['event'];$n=$d['characters']??0;if(!is_string($e)||!in_array($e,array_slice($events,0,6),true)||!is_int($n)||$n<0||$n>12000)reply(400,['error'=>'Invalid event']);if(!meter($dir,$e,$n))reply(429,['error'=>'Stats capped']);reply(200,['ok'=>true]);}
-if(!$enabled&&!$laraEnabled&&!$cfEnabled)reply(503,['error'=>'Free server translation not configured']);
+if(!$enabled&&!$laraEnabled&&!$cfEnabled&&!$mmEnabled)reply(503,['error'=>'Free server translation not configured']);
 $t=$d['text']??null;$a=$d['source']??null;$b=$d['target']??null;
 if(!is_string($t)||!is_string($a)||!is_string($b)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$a)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$b)||trim($t)===''||strlen($t)>2000)reply(400,['error'=>'Invalid input']);
+if(($d['action']??'')==='memory'){
+ if(!$mmEnabled)reply(503,['error'=>'Shared translation unavailable']);
+ if(strlen($t)>500||$a===$b||preg_match('/[\r\n]/',$t))reply(400,['error'=>'Invalid segment']);
+ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')||($_SERVER['HTTP_ORIGIN']??'')!=='https://'.($_SERVER['HTTP_HOST']??''))reply(403,['error'=>'Same origin required']);
+ $n=preg_match_all('/./us',$t);
+ if(!$n||!meter($dir,'shared_memory',$n,true))reply(429,['error'=>'Shared quota reached']);
+ $q=http_build_query(['q'=>$t,'langpair'=>$a.'|'.$b,'mt'=>1,'de'=>$contact]);
+ $ch=curl_init('https://api.mymemory.translated.net/get?'.$q);
+ curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>10,CURLOPT_FOLLOWLOCATION=>false]);
+ $body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
+ if(!is_string($body)||$status!==200||strlen($body)>200000)reply($status===429?429:503,['error'=>'Provider unavailable']);
+ $res=json_decode($body,true);$out=$res['responseData']['translatedText']??null;
+ if(!empty($res['quotaFinished'])||(int)($res['responseStatus']??0)===429)reply(429,['error'=>'Provider quota reached']);
+ if((int)($res['responseStatus']??0)!==200||!is_string($out)||trim($out)===''||preg_match('/MYMEMORY WARNING|YOU USED ALL AVAILABLE FREE TRANSLATIONS/i',$out)||stripos($out,$contact)!==false)reply(503,['error'=>'Translation unavailable']);
+ reply(200,['translation'=>html_entity_decode($out,ENT_QUOTES|ENT_HTML5,'UTF-8'),'provider'=>'shared_memory']);
+}
 if(($d['action']??'')==='writing'){
  if(!$cfEnabled)reply(503,['error'=>'Writing unavailable']);
  if(!meter($dir,'cloudflare',strlen($t),true))reply(429,['error'=>'Daily limit reached']);
