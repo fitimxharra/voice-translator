@@ -12,6 +12,20 @@ if(!is_array($c))$c=[];
 $legacyPath=realpath($dir.'/mobtranslate-engine-config.php');
 $legacy=($legacyPath&&is_file($legacyPath)&&is_readable($legacyPath)&&!str_starts_with($legacyPath,$root.DIRECTORY_SEPARATOR))?require $legacyPath:[];
 if(!is_array($legacy))$legacy=[];
+// Both endpoints share one reservation ledger. No keys or account details are returned.
+$standard=[];$standardReady=['azure'=>false,'google'=>false];
+if(is_file(__DIR__.'/engine-lib.php')&&extension_loaded('curl')&&PHP_VERSION_ID>=80000){
+ require_once __DIR__.'/engine-lib.php';
+ if(!empty($legacy['azure_key'])||!empty($legacy['google_translate_key'])){
+  try{
+   $standard=mt_config();
+   if(in_array('https://'.strtolower($_SERVER['HTTP_HOST']??''),$standard['origins']??[],true)){
+    foreach(['azure','google'] as $p)$standardReady[$p]=mt_enabled($standard,$p)&&mt_limits($standard)[$p]>0;
+   }
+  }catch(Throwable $e){$standard=[];$standardReady=['azure'=>false,'google'=>false];}
+ }
+}
+$hasStandard=in_array(true,$standardReady,true);
 $contact=trim((string)($c['mymemory_email']??$legacy['mymemory_email']??getenv('MOBTRANSLATE_MYMEMORY_EMAIL')));
 $mmEnabled=extension_loaded('curl')&&filter_var($contact,FILTER_VALIDATE_EMAIL)&&($c['mymemory_allowed']??$legacy['mymemory_allowed']??true)===true;
 $lt=$c['libretranslate']??[];$url=is_array($lt)?($lt['url']??''):'';
@@ -63,13 +77,13 @@ if($method==='GET'){
   $file=$dir.'/mobtranslate-free-stats.json';$raw=!is_link($file)&&is_file($file)?@file_get_contents($file,false,null,0,131072):false;$d=is_string($raw)?json_decode($raw,true):null;
   reply(200,['day'=>gmdate('Y-m-d'),'stats'=>is_array($d)&&($d['day']??'')===gmdate('Y-m-d')?$d:[],'libretranslate_configured'=>$enabled,'lara_configured'=>$laraEnabled,'cloudflare_configured'=>$cfEnabled,'note'=>'Approximate anonymous browser-reported events; not unique visitors or provider quotas. LibreTranslate counter counts attempted requests.']);
  }
- reply(200,['available'=>$enabled||$laraEnabled||$cfEnabled,'mymemory_shared'=>$mmEnabled,'writing'=>$cfEnabled,'providers'=>['libretranslate'=>$enabled,'lara'=>$laraEnabled,'cloudflare'=>$cfEnabled],'paid_providers'=>false]);
+ reply(200,['available'=>$hasStandard||$enabled||$laraEnabled||$cfEnabled,'mymemory_shared'=>$mmEnabled,'writing'=>$cfEnabled,'providers'=>['azure'=>$standardReady['azure'],'google'=>$standardReady['google'],'libretranslate'=>$enabled,'lara'=>$laraEnabled,'cloudflare'=>$cfEnabled],'paid_providers'=>false]);
 }
 if($method!=='POST')reply(405,['error'=>'POST required']);
 $host=strtolower($_SERVER['HTTP_HOST']??'');if(!in_array($host,['mobtranslate.app','www.mobtranslate.app','frugal-aqua-gaur-56.hostingersite.com'],true)||($_SERVER['HTTP_ORIGIN']??'')!=='https://'.$host)reply(403,['error'=>'Origin denied']);
 $raw=file_get_contents('php://input',false,null,0,16001);if(!is_string($raw)||strlen($raw)>16000)reply(413,['error'=>'Too large']);$d=json_decode($raw,true);if(!is_array($d))reply(400,['error'=>'Invalid JSON']);
 if(isset($d['event'])){$e=$d['event'];$n=$d['characters']??0;if(!is_string($e)||!in_array($e,array_slice($events,0,6),true)||!is_int($n)||$n<0||$n>12000)reply(400,['error'=>'Invalid event']);if(!meter($dir,$e,$n))reply(429,['error'=>'Stats capped']);reply(200,['ok'=>true]);}
-if(!$enabled&&!$laraEnabled&&!$cfEnabled&&!$mmEnabled)reply(503,['error'=>'Free server translation not configured']);
+if(!$hasStandard&&!$enabled&&!$laraEnabled&&!$cfEnabled&&!$mmEnabled)reply(503,['error'=>'Free server translation not configured']);
 $t=$d['text']??null;$a=$d['source']??null;$b=$d['target']??null;
 if(!is_string($t)||!is_string($a)||!is_string($b)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$a)||!preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/D',$b)||trim($t)===''||strlen($t)>2000)reply(400,['error'=>'Invalid input']);
 if(($d['action']??'')==='memory'){
@@ -104,6 +118,21 @@ if(($d['action']??'')==='writing'){
  reply(200,['translation'=>trim($out),'provider'=>'writing']);
 }
 if($a===$b)reply(200,['translation'=>$t]);
+if($hasStandard){
+ try{
+  if(mt_visit($standard)){
+   foreach($standardReady as $provider=>$ready){
+    if(!$ready)continue;
+    try{
+     $n=mt_count($t)+($provider==='azure'?(preg_match_all('/[\x{10000}-\x{10FFFF}]/u',$t)?:0):0);
+     if(!mt_reserve($standard,$provider,$n))continue;
+     $translated=mt_translate_provider($standard,$provider,$t,$a,$b);
+     reply(200,['translation'=>$translated,'provider'=>$provider]);
+    }catch(Throwable $e){continue;}
+   }
+  }
+ }catch(Throwable $e){/* No external call if quota storage is unavailable. */}
+}
 if($cfEnabled&&meter($dir,'cloudflare',strlen($t),true)){$out=cfTranslate($cf,$t,$a,$b);if($out!==null)reply(200,['translation'=>$out,'provider'=>'cloudflare']);}
 if($enabled&&meter($dir,'libretranslate',strlen($t),true)){
  $payload=['q'=>$t,'source'=>$a,'target'=>$b,'format'=>'text'];if(is_string($lt['api_key']??null)&&$lt['api_key']!=='')$payload['api_key']=$lt['api_key'];
