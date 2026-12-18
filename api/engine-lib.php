@@ -49,7 +49,7 @@ function mt_limits(array $c): array {
     return ['azure'=>max(0,min(2000000,(int)($c['azure_limit']??2000000))), 'google'=>max(0,min(500000,(int)($c['google_limit']??500000))), 'mymemory'=>max(0,min($mm,(int)($c['mymemory_limit']??$mm))), 'vision'=>max(0,min(1000,(int)($c['vision_limit']??1000)))];
 }
 function mt_enabled(array $c,string $p): bool {
-    return match($p){'azure'=>!empty($c['azure_key'])&&($c['azure_f0_confirmed']??false)===true,'google'=>!empty($c['google_translate_key'])&&($c['google_credit_confirmed']??false)===true,'vision'=>!empty($c['google_vision_key'])&&($c['vision_free_confirmed']??false)===true,'mymemory'=>($c['mymemory_allowed']??false)===true,default=>false};
+    return match($p){'azure'=>!empty($c['azure_key'])&&($c['azure_f0_confirmed']??false)===true,'google'=>!empty($c['google_translate_key'])&&($c['google_credit_confirmed']??false)===true&&($c['google_credit_exclusive']??false)===true,'vision'=>!empty($c['google_vision_key'])&&($c['vision_free_confirmed']??false)===true,'mymemory'=>($c['mymemory_allowed']??false)===true,default=>false};
 }
 function mt_tx(array $c, callable $fn): mixed {
     $dir=$c['data_dir'];$lock=fopen($dir.'/ledger.lock','c');
@@ -77,7 +77,7 @@ function mt_tx(array $c, callable $fn): mixed {
 function mt_period(string $p): string {if(in_array($p,['google','vision'],true))return (new DateTimeImmutable('now',new DateTimeZone('America/Los_Angeles')))->format('Y-m').':'.$p;return gmdate($p==='mymemory'?'Y-m-d':'Y-m').':'.$p;}
 function mt_reserve(array $c,string $p,int $n): bool {
     if($n<1||!mt_enabled($c,$p))return false;$lim=mt_limits($c)[$p];
-    return mt_tx($c,function(array &$s)use($p,$n,$lim){$k=mt_period($p);$used=(int)($s['usage'][$k]??0);if($used+$n>$lim)return false;$s['usage'][$k]=$used+$n;return true;});
+    return mt_tx($c,function(array &$s)use($p,$n,$lim){$k=mt_period($p);$used=(int)($s['usage'][$k]??0);if($used<0||$used+$n>$lim)return false;$s['usage'][$k]=$used+$n;return true;});
 }
 function mt_count(string $text): int { $n=preg_match_all('/./us',$text);if($n===false)throw new InvalidArgumentException('Invalid UTF-8');return $n; }
 function mt_visit(array $c,bool $translation=false,bool $hit=false,bool $rate=true): bool {

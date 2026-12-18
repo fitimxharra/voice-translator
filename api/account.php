@@ -37,18 +37,18 @@ if($action==='reserve'){
  if(isset($_SESSION['uid']))respond(state());
  $n=$d['words']??null;
  if(!is_int($n)||$n<1||$n>12000)failAccount('Invalid word count');
- $_SESSION['used']=max((int)($_SESSION['used']??0),min(10,(int)($d['used']??0)));
+ $_SESSION['used']=max((int)($_SESSION['used']??0),min(20,(int)($d['used']??0)));
  $pending=0;
  foreach($_SESSION['pending']??[] as $id=>$entry){
   if($entry[1]<time())unset($_SESSION['pending'][$id]);else $pending+=$entry[0];
  }
- if($_SESSION['used']+$pending+$n>10)respond(state()+['blocked'=>true]);
+ if($_SESSION['used']+$pending+$n>20)respond(state()+['blocked'=>true]);
  $id=bin2hex(random_bytes(16));$_SESSION['pending'][$id]=[$n,time()+510];respond(state()+['ticket'=>$id]);
 }
 if($action==='finish'){
  $id=$d['ticket']??'';
  if(is_string($id)&&isset($_SESSION['pending'][$id])){
-  if(($d['success']??false)===true)$_SESSION['used']=min(10,($_SESSION['used']??0)+$_SESSION['pending'][$id][0]);
+  if(($d['success']??false)===true)$_SESSION['used']=min(20,($_SESSION['used']??0)+$_SESSION['pending'][$id][0]);
   unset($_SESSION['pending'][$id]);
  }
  respond(state());
