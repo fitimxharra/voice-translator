@@ -25,31 +25,31 @@ session_name('__Host-MTaccess');
 session_set_cookie_params(['lifetime'=>2592000,'secure'=>true,'httponly'=>true,'samesite'=>'Lax','path'=>'/']);
 if(!session_start())failAccount('Could not start session',503);
 if(($_SESSION['expires']??PHP_INT_MAX)<time())unset($_SESSION['uid']);
-function state():array{return ['member'=>isset($_SESSION['uid']),'used'=>(int)($_SESSION['used']??0)];}
+function state():array{return ['member'=>isset($_SESSION['uid']),'used'=>(int)($_SESSION['character_usage']??0)];}
 if(!$post)respond(state());
 $d=json_decode(file_get_contents('php://input',false,null,0,2049),true);
 if(!is_array($d))failAccount('Invalid request');
 $action=$d['action']??'';
 if($action==='logout'){
- $_SESSION=['used'=>(int)($_SESSION['used']??0)];session_regenerate_id(true);respond(state());
+ $_SESSION=['character_usage'=>(int)($_SESSION['character_usage']??0)];session_regenerate_id(true);respond(state());
 }
 if($action==='reserve'){
  if(isset($_SESSION['uid']))respond(state());
- $n=$d['words']??null;
- if(!is_int($n)||$n<1||$n>12000)failAccount('Invalid word count');
- $_SESSION['used']=max((int)($_SESSION['used']??0),min(20,(int)($d['used']??0)));
+ $n=$d['characters']??null;
+ if(!is_int($n)||$n<1||$n>12000)failAccount('Invalid character count');
+ $_SESSION['character_usage']=max((int)($_SESSION['character_usage']??0),min(20,(int)($d['used']??0)));
  $pending=0;
- foreach($_SESSION['pending']??[] as $id=>$entry){
-  if($entry[1]<time())unset($_SESSION['pending'][$id]);else $pending+=$entry[0];
+ foreach($_SESSION['pending_chars']??[] as $id=>$entry){
+  if($entry[1]<time())unset($_SESSION['pending_chars'][$id]);else $pending+=$entry[0];
  }
- if($_SESSION['used']+$pending+$n>20)respond(state()+['blocked'=>true]);
- $id=bin2hex(random_bytes(16));$_SESSION['pending'][$id]=[$n,time()+510];respond(state()+['ticket'=>$id]);
+ if($_SESSION['character_usage']+$pending+$n>20)respond(state()+['blocked'=>true]);
+ $id=bin2hex(random_bytes(16));$_SESSION['pending_chars'][$id]=[$n,time()+510];respond(state()+['ticket'=>$id]);
 }
 if($action==='finish'){
  $id=$d['ticket']??'';
- if(is_string($id)&&isset($_SESSION['pending'][$id])){
-  if(($d['success']??false)===true)$_SESSION['used']=min(20,($_SESSION['used']??0)+$_SESSION['pending'][$id][0]);
-  unset($_SESSION['pending'][$id]);
+ if(is_string($id)&&isset($_SESSION['pending_chars'][$id])){
+  if(($d['success']??false)===true)$_SESSION['character_usage']=min(20,($_SESSION['character_usage']??0)+$_SESSION['pending_chars'][$id][0]);
+  unset($_SESSION['pending_chars'][$id]);
  }
  respond(state());
 }
