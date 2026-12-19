@@ -37,9 +37,30 @@ await type('Here comminng lets goo ');
 assert.equal($('mtHints').children[2].textContent,"Here we come! Let's go! ");
 $('mtHints').children[2].onclick();
 assert.equal($('source').value,"Here we come! Let's go! ");
+for(const s of ['Ne punojmë së bashku.','Ne jemi këtu.','Shkojmë në Shqipëri.','https://example.com/shqiperi shkojimm@example.org @shqiperi','Ne dhe ju'])assert.equal(mtSuggest(s,'sq'),s);
+lang='sq';
+mtFullLex={a:'sq',set:new Set(['shqipëri','shkojmë','ne','në','shkoj']),alphabet:[],accents:new Map([['shqiperi','shqipëri']])};
+assert.equal(await type('Shkojimm ne shqiperi'),'Shkojmë në Shqipëri.');
+$('mtHints').children[1].onclick();
+assert.equal($('source').value,'Shkojmë në Shqipëri.');
+const translated=await mtWrite('Shkojimm ne shqiperi','sq','en','both',new AbortController().signal,()=>{});
+assert.equal(translated.text,'Shkojmë në Shqipëri.'); // mock echoes the input passed to translation
+mtFullLex=null;
 let total=0;for(let [code,words] of Object.entries(mtSeeds)){lang=code;let v=words.find(w=>{let test=w.toLocaleLowerCase(code)+w.toLocaleLowerCase(code).slice(-1);return mtSuggest(test,code).toLocaleLowerCase(code)===w.toLocaleLowerCase(code)});if(!v){console.log('no sample',code);continue}v=v.toLocaleLowerCase(code);assert.equal((await type(v+v.slice(-1))).toLocaleLowerCase(code),v);total++}
 assert.equal(total,100);console.log('language input tests',total);
-for(let [a,t,out] of [['en','Here comminng lets goo',"Here I come! Let's go!"],['en','Here comminng lets goo ',"Here I come! Let's go! "],['en','I am comminng lets goo',"I am coming! Let's go!"],['en','Comminng','Coming'],['en','lets goo',"Let's go!"],['en','We are comminng soon','We are coming soon'],['en','I am waaitinng','I am waiting'],['en','meeetinng','meeting'],['tr','Meerrhaba','Merhaba'],['sq','Fallemiinderit','Faleminderit'],['en','Heree','Here'],['en','Heree!','Here!'],['en','How aree youu?','How are you?'],['sq','Pershendetje si jeeni','Përshëndetje, si jeni?'],['sq','Pershendetje unw quhwm fitim','Përshëndetje, unë quhem Fitim.'],['de','Guten Morrgen','Guten Morgen'],['tr','Merhabba','Merhaba'],['fr','Bonjouur','Bonjour'],['es','Holaa','Hola'],['it','Buongiorrno','Buongiorno']]){
+for(let [a,t,out] of [
+['sq','Shkojimm ne shqiperi','Shkojmë në Shqipëri.'],
+['sq','Shkojimm ne shqiperi ','Shkojmë në Shqipëri. '],
+['sq','Shkojimm ne shqipëri','Shkojmë në Shqipëri.'],
+['sq','Shkojmm ne kosove','Shkojmë në Kosovë.'],
+['sq','ne shkojme ne tirane','Ne shkojmë në Tiranë.'],
+['sq','A do te shkojme ne prishtine?','A do të shkojmë në Prishtinë?'],
+['sq','Udhetojme ne turqi!','Udhëtojmë në Turqi!'],
+['sq','Jetojme ne gjermani','Jetojmë në Gjermani.'],
+['sq','Shkojm ne shtepi','Shkojmë në shtëpi.'],
+['sq','Ne jemi ne shkollë','Ne jemi në shkollë.'],
+['sq','Shkojimm','Shkojmë'],
+['en','Here comminng lets goo',"Here I come! Let's go!"],['en','Here comminng lets goo ',"Here I come! Let's go! "],['en','I am comminng lets goo',"I am coming! Let's go!"],['en','Comminng','Coming'],['en','lets goo',"Let's go!"],['en','We are comminng soon','We are coming soon'],['en','I am waaitinng','I am waiting'],['en','meeetinng','meeting'],['tr','Meerrhaba','Merhaba'],['sq','Fallemiinderit','Faleminderit'],['en','Heree','Here'],['en','Heree!','Here!'],['en','How aree youu?','How are you?'],['sq','Pershendetje si jeeni','Përshëndetje, si jeni?'],['sq','Pershendetje unw quhwm fitim','Përshëndetje, unë quhem Fitim.'],['de','Guten Morrgen','Guten Morgen'],['tr','Merhabba','Merhaba'],['fr','Bonjouur','Bonjour'],['es','Holaa','Hola'],['it','Buongiorrno','Buongiorno']]){
 lang=a;let actual=await type(t);console.log(t,actual);assert.equal(actual,out);
 for(let mode of ['only','both']){let r=await mtWrite(t,a,'tr',mode,new AbortController().signal,()=>{});assert.equal($('mtFixed').textContent,out);if(mode==='both'&&a==='en'&&t==='Heree')assert.equal(r.text,'Here')}
 }
