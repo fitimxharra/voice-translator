@@ -32,10 +32,14 @@ late();
 await Promise.resolve();
 assert.ok($('mtHints').hidden);
 mtLoadLex=async()=>{};
-for(const phrase of ['Here','Here is a good book','https://heree.com Heree@example.org','Fitim Xharra','I will see you tomorrow'])assert.equal(await type(phrase),null,phrase);
+for(const phrase of ['Here','Here is a good book','https://heree.com Heree@example.org','Fitim Xharra','I will see you tomorrow','She lets go of my hand','She now lets go','The sticky goo','https://lets.example.com/goo','The meeting is tomorrow',"Let's go"])assert.equal(await type(phrase),null,phrase);
+await type('Here comminng lets goo ');
+assert.equal($('mtHints').children[2].textContent,"Here we come! Let's go! ");
+$('mtHints').children[2].onclick();
+assert.equal($('source').value,"Here we come! Let's go! ");
 let total=0;for(let [code,words] of Object.entries(mtSeeds)){lang=code;let v=words.find(w=>{let test=w.toLocaleLowerCase(code)+w.toLocaleLowerCase(code).slice(-1);return mtSuggest(test,code).toLocaleLowerCase(code)===w.toLocaleLowerCase(code)});if(!v){console.log('no sample',code);continue}v=v.toLocaleLowerCase(code);assert.equal((await type(v+v.slice(-1))).toLocaleLowerCase(code),v);total++}
 assert.equal(total,100);console.log('language input tests',total);
-for(let [a,t,out] of [['en','Heree','Here'],['en','Heree!','Here!'],['en','How aree youu?','How are you?'],['sq','Pershendetje si jeeni','Përshëndetje, si jeni?'],['sq','Pershendetje unw quhwm fitim','Përshëndetje, unë quhem Fitim.'],['de','Guten Morrgen','Guten Morgen'],['tr','Merhabba','Merhaba'],['fr','Bonjouur','Bonjour'],['es','Holaa','Hola'],['it','Buongiorrno','Buongiorno']]){
+for(let [a,t,out] of [['en','Here comminng lets goo',"Here I come! Let's go!"],['en','Here comminng lets goo ',"Here I come! Let's go! "],['en','I am comminng lets goo',"I am coming! Let's go!"],['en','Comminng','Coming'],['en','lets goo',"Let's go!"],['en','We are comminng soon','We are coming soon'],['en','I am waaitinng','I am waiting'],['en','meeetinng','meeting'],['tr','Meerrhaba','Merhaba'],['sq','Fallemiinderit','Faleminderit'],['en','Heree','Here'],['en','Heree!','Here!'],['en','How aree youu?','How are you?'],['sq','Pershendetje si jeeni','Përshëndetje, si jeni?'],['sq','Pershendetje unw quhwm fitim','Përshëndetje, unë quhem Fitim.'],['de','Guten Morrgen','Guten Morgen'],['tr','Merhabba','Merhaba'],['fr','Bonjouur','Bonjour'],['es','Holaa','Hola'],['it','Buongiorrno','Buongiorno']]){
 lang=a;let actual=await type(t);console.log(t,actual);assert.equal(actual,out);
 for(let mode of ['only','both']){let r=await mtWrite(t,a,'tr',mode,new AbortController().signal,()=>{});assert.equal($('mtFixed').textContent,out);if(mode==='both'&&a==='en'&&t==='Heree')assert.equal(r.text,'Here')}
 }
