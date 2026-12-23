@@ -14,7 +14,7 @@ const hear=(r,t,final=true)=>r.onresult({results:[Object.assign([{transcript:t}]
 Object.assign(ctx,{AbortController,DEVICE_LIMIT:12000,mtWriteLabels:()=>['','','','','','','Translating'],lookupLocal:()=>null,mtSessionTranslations:new Map(),mtCameraDeviceTranslation:()=>null,mtWritingAI:()=>null,mtTranslateCore:async t=>({text:'test '+t,engine:'stub'}),show:t=>{ctx.shown=t},mtAccess:{run:(t,a,b,signal,work)=>{calls.push([a,b,t]);return work()}}});
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
-let r=start();hear(r,'hi how you doing my name is petinjarra');r.onend();assert.match($('faceInfo').textContent,/Check the name/);assert.equal(calls.length,0);
+let r=start();hear(r,'hi how you doing my name is petinjarra');r.onend();await tick();assert.match($('faceRightOutput').textContent,/Petinjarra/i);assert.equal(calls.length,1);calls.length=0;
 $('faceLeftInput').value='Hi, how are you doing? My name is Ada Smith';await ctx.faceTranslate('left');
 assert.equal($('faceRightOutput').textContent,'Përshëndetje, si jeni? Më quajnë Ada Smith.');
 assert.equal(ctx.mtPhrase('Përshëndetje, si jeni? Unë quhem Ana Beka','sq','tr'),'Merhaba, nasılsınız? Benim adım Ana Beka.');
@@ -25,17 +25,17 @@ r=start('right');assert.equal(r.lang,'sq-AL');hear(r,'përshëndetje si jeni',fa
 r=start();hear(r,'hello how you doing',false);r.onerror({error:'no-speech'});r.onend();assert.equal(pending.length,2);
 pending[1]();await tick();pending[0]();await tick();
 const check=()=>assert.deepEqual(['faceLeftInput','faceRightInput','faceLeftOutput','faceRightOutput'].map(k=>$(k).value||$(k).textContent),['hello how you doing','përshëndetje si jeni','Hello, how are you?','Përshëndetje, si jeni?']);
-check();assert.equal(ctx.shown,'Përshëndetje, si jeni?');
-r=start();r.onend();check();assert.equal(pending.length,2);assert.match($('faceInfo').textContent,/Last translation kept/);
+check();assert.equal($('faceLeftOriginal').textContent,'përshëndetje si jeni');assert.equal($('faceRightOriginal').textContent,'hello how you doing');assert.equal(ctx.shown,'Përshëndetje, si jeni?');
+r=start();r.onend();check();assert.equal(pending.length,2);assert.match($('faceInfo').textContent,/retry/);
 ctx.mtAccess.run=access;
 r=start();hear(r,'Hello');r.onresult({results:[]});r.onerror({error:'no-speech'});r.onend();await tick();assert.deepEqual(calls.at(-1),['en','sq','Hello']);assert.equal(calls.length,4);
 r=start();hear(r,'Good morning');ctx.timer();r.onend();await tick();assert.equal(calls.length,5);
 r=start();hear(r,'hello how you doing',false);let next=start('right');hear(r,'late');r.onend();hear(next,'përshëndetje si jeni');next.onend();await tick();check();assert.equal(calls.length,7);
 r=start();hear(r,'please',false);r.onnomatch();r.onend();await tick();assert.equal($('faceLeftInput').value,'please');assert.equal(calls.length,8);
-ctx.localSession={side:'right',automatic:true};ctx.reverse=true;ctx.finishLocal(ctx.localSession,'unë quhem Ana');assert.match($('faceInfo').textContent,/Check the name/);assert.equal(calls.length,8);
+ctx.localSession={side:'right',automatic:true};ctx.reverse=true;ctx.finishLocal(ctx.localSession,'unë quhem Ana');await tick();assert.match($('faceLeftOutput').textContent,/Ana/);assert.equal(calls.length,9);
 ctx.localSession={side:'right',automatic:true};ctx.finishLocal(ctx.localSession,'');assert.equal($('faceRightInput').value,'unë quhem Ana');
 ctx.localSession={side:'right',automatic:false};ctx.finishLocal(ctx.localSession,'përshëndetje si jeni');await tick();assert.equal($('faceLeftOutput').textContent,'Hello, how are you?');
-r=start();r.onnomatch();hear(r,'still here');r.onend();await tick();assert.equal(calls.at(-1)[2],'still here');assert.equal(calls.length,10);
+r=start();r.onnomatch();hear(r,'still here');r.onend();await tick();assert.equal(calls.at(-1)[2],'still here');assert.equal(calls.length,11);
 ctx.mtAccess.run=(...args)=>new Promise(resolve=>pending.push(()=>resolve(access(...args))));
 r=start();hear(r,'stale');r.onend();ctx.faceInvalidate('left');pending.at(-1)();await tick();assert.equal($('faceRightOutput').textContent,'');
 ctx.mtAccess.run=()=>{throw Error('Register to continue.')};await ctx.faceTranslate('left');assert.match($('faceInfo').textContent,/Register/);
