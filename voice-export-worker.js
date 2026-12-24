@@ -10,9 +10,9 @@ async function load(id){if(!loaded)loaded=(async()=>{const ort=await import(ortB
 async function phonemes(text,config){const sequences=[];const module=await createPiperPhonemize({print:line=>{try{const v=JSON.parse(line);if(Array.isArray(v.phoneme_ids)&&v.phoneme_ids.length){if(Array.isArray(v.phoneme_ids[0])){for(const ids of v.phoneme_ids)if(Array.isArray(ids)&&ids.length)sequences.push(ids)}else sequences.push(v.phoneme_ids)}}catch(e){}},printErr:()=>{},locateFile:url=>url.endsWith('.wasm')?wasm+'.wasm':url.endsWith('.data')?wasm+'.data':url});module.callMain(['-l',config.espeak.voice,'--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);if(!sequences.length||sequences.some(ids=>ids.some(id=>!Number.isSafeInteger(id)||id<0)))throw Error('Could not generate phonemes.');return sequences}
 function wav(pcm,rate){const buffer=new ArrayBuffer(44+pcm.length*2),v=new DataView(buffer);const ascii=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};ascii(0,'RIFF');v.setUint32(4,buffer.byteLength-8,true);ascii(8,'WAVE');ascii(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ascii(36,'data');v.setUint32(40,pcm.length*2,true);let peak=0;for(const x of pcm)peak=Math.max(peak,Math.abs(x));const gain=peak>0?Math.min(3,.92/peak):1;for(let i=0;i<pcm.length;i++){const n=Math.max(-1,Math.min(1,pcm[i]*gain));v.setInt16(44+i*2,n<0?n*32768:n*32767,true)}return buffer}
 // Each phonemizer sentence is synthesized separately, preserving all sentences and pauses.
-async function synthesizeSequences(sequences,ort,config,session,rate){
+async function synthesizeSequences(sequences,ort,config,session,rate,text){
  const parts=[];let total=0;const sampleRate=config.audio.sample_rate;
- const gap=Math.round(sampleRate*.16),speed=Number.isFinite(rate)?Math.max(.8,Math.min(1.1,rate)):1;
+ const speed=Number.isFinite(rate)?Math.max(.8,Math.min(1.1,rate)):1;
  const length=(Number(config.inference.length_scale)||1)/speed;
  for(const ids of sequences){
   const feeds={input:new ort.Tensor('int64',BigInt64Array.from(ids,x=>BigInt(x)),[1,ids.length]),input_lengths:new ort.Tensor('int64',BigInt64Array.of(BigInt(ids.length)),[1]),scales:new ort.Tensor('float32',Float32Array.of(config.inference.noise_scale,length,config.inference.noise_w),[3])};
@@ -23,8 +23,13 @@ async function synthesizeSequences(sequences,ort,config,session,rate){
   parts.push(Float32Array.from(pcm));total+=pcm.length;
  }
  if(!parts.length)throw Error('No audio');
- const result=new Float32Array(total+gap*(parts.length-1));let at=0;
- for(const part of parts){result.set(part,at);at+=part.length+gap}return result
+ const ends=String(text||'').match(/[.!?…。！？؟]+(?=\s|$)/gu)||[];
+ const gaps=parts.slice(1).map((_,i)=>{
+  const mark=ends.length===parts.length?ends[i]:'';
+  return Math.round(sampleRate*(/[?？؟]/.test(mark)?.29:/[!！]/.test(mark)?.22:/…|\.\./.test(mark)?.36:.18)/speed);
+ });
+ const result=new Float32Array(total+gaps.reduce((a,b)=>a+b,0));let at=0,i=0;
+ for(const part of parts){result.set(part,at);at+=part.length+(gaps[i++]||0)}return result
 }
 self.onmessage=async e=>{
  const {id,text,code,rate}=e.data||{};
@@ -33,7 +38,7 @@ self.onmessage=async e=>{
  try{
   if(activeCode!==code){base=modelURL(code);activeCode=code;loaded=null}
   const {ort,config,session}=await load(id);progress(id,'Generating complete audio locally…');
-  const sequences=await phonemes(text,config),pcm=await synthesizeSequences(sequences,ort,config,session,rate);
+  const sequences=await phonemes(text,config),pcm=await synthesizeSequences(sequences,ort,config,session,rate,text);
   const audio=wav(pcm,config.audio.sample_rate);self.postMessage({id,type:'done',wav:audio},[audio])
  }catch(err){self.postMessage({id,type:'error',message:String(err.message||err)})}finally{busy=false}
 };

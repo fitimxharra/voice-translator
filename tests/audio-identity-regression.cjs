@@ -2,23 +2,22 @@
 const fs=require('node:fs');const path=require('node:path');
 (async function checkSharedAudio(html){
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
- const prepare=html.slice(html.indexOf("function voiceExportSupported("),html.indexOf("$('voiceExportToggle').onclick"));
- const listen=html.slice(html.indexOf("async function speak(){"),html.indexOf("$('voiceChoice').onchange="));
- const share=html.slice(html.indexOf("$('voiceExportShare').onclick=async()=>{"),html.indexOf("function clearResult()"));
+ const prepare=html.slice(html.indexOf("function voiceExportSupported("),html.indexOf("function refreshShareOptions()"));
+ const listen=html.slice(html.indexOf("async function speak(manual=false){"),html.indexOf("$('voiceChoice').onchange="));
+ const share=html.slice(html.indexOf("$('voiceExportShare').onclick=async()=>{"),html.indexOf("var mtVideo=null"))+html.slice(html.indexOf("$('voiceExportSave').onclick"),html.indexOf("function refreshListenLabel()"));
  const nodes=new Map();let generated=0,encoded=0,shared=null,downloaded=null,played=null,urlBlob=null;
  const file={name:'test.mp3',size:10000};const listeners={};
  function $(id){if(!nodes.has(id))nodes.set(id,{hidden:true,disabled:true,paused:true,dataset:{},textContent:'',value:100,focus(){},pause(){this.paused=true},addEventListener(k,f){listeners[k]=f},async play(){this.paused=false;played=this.src;listeners.play?.()}});return nodes.get(id)}
  const navigator={canShare:()=>true,share:async p=>{shared=p.files?.[0]}};
  const document={createElement(){return {click(){downloaded=this.href},remove(){}}},body:{append(){}}};
  const URL={createObjectURL(f){urlBlob=f;return 'blob:shared-mp3'}};
- const init=`let voiceExportState=null,voiceExportPromise=null,voiceExportJob=null,voiceExportURL='',voiceExportSequence=0,voiceExportLang='de',result='One sentence. Another sentence.',voiceGeneration=0,nextSpeechRate=.95,liveActive=false,faceVisible=false,activeUtterance=null,piperPending=null,piperAudio=null;
+ const init=`const mtPopupText=null,mtPopupOpen=()=>false, mtPopupShow=()=>{}, mtPopupAudioStart=()=>{},mtListenNode=null,mtListenContext=null,mtListenWav=null,mtPlayBuffer=async()=>false,preferNaturalDeviceVoice=()=>false,voicePrefs={},refreshShareOptions=()=>{},voiceExportFilename=()=>'test.wav';let voiceExportState=null,voiceExportPromise=null,voiceExportJob=null,voiceExportURL='',voiceExportSequence=0,voiceExportLang='de',result='One sentence. Another sentence.',voiceGeneration=0,nextSpeechRate=.95,liveActive=false,faceVisible=false,activeUtterance=null,piperPending=null,piperAudio=null;
  const voiceExportModels=new Set(['de']);
  function voiceExportReset(){voiceExportSequence++;voiceExportState=null;voiceExportPromise=null}
  function stopSpeech(){voiceGeneration++;$('voiceExportPlayer').pause()}
  function status(){}function voiceExportStatus(){}function voiceExportCopyNotice(){}function voiceExportCanShare(){return true}
  function finishSpeech(){}function playVoice(){throw Error('native path unexpectedly used')}
  function stopRec(){}function dst(){return 'de'}
- function availableVoices(){return []}function activeVoice(){return null}
  function voiceExportCopyText(){return Promise.resolve(true)}
  function splitSpeech(){return ['One sentence.','Another sentence.']}
  `;

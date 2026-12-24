@@ -19,6 +19,10 @@ $('faceLeftInput').value='Hi, how are you doing? My name is Ada Smith';await ctx
 assert.equal($('faceRightOutput').textContent,'Përshëndetje, si jeni? Më quajnë Ada Smith.');
 assert.equal(ctx.mtPhrase('Përshëndetje, si jeni? Unë quhem Ana Beka','sq','tr'),'Merhaba, nasılsınız? Benim adım Ana Beka.');
 assert.equal(ctx.mtPhrase('Merhaba, nasılsınız? Benim adım İpek','tr','en'),'Hello, how are you? My name is İpek.');
+assert.equal(ctx.mtPhrase('Tung, qysh je?','sq','tr'),'Selam, nasılsın?');
+assert.equal(ctx.mtPhrase('Jom rrugës','sq','en'),'I’m on my way.');
+assert.equal(ctx.mtPhrase('İyiyim, teşekkürler. Ya sen?','tr','sq'),'Mirë, faleminderit. Po ti?');
+assert.equal(ctx.mtPhrase('I am not on my way','en','sq'),undefined);
 const access=ctx.mtAccess.run;let pending=[];
 ctx.mtAccess.run=(...args)=>new Promise(resolve=>pending.push(()=>resolve(access(...args))));
 r=start('right');assert.equal(r.lang,'sq-AL');hear(r,'përshëndetje si jeni',false);r.onresult({results:[]});r.onend();assert.equal(pending.length,1);
@@ -45,7 +49,7 @@ console.log('PASS: both screenshot phrases, final/interim speech, simultaneous t
 
 async function testConversationAudio(){
  const events=[],items={},element=id=>items[id]??={value:'100',setAttribute(){}};
- const c=vm.createContext({$:element,faceVisible:true,left:'sq',right:'en',faceTexts:{left:'Përshëndetje',right:'Hello'},voiceGeneration:0,rec:null,localSession:null,document:{hidden:false},window:{},clearTimeout:()=>{c.timer=null},setTimeout:f=>{c.timer=f},faceMic:s=>events.push(['mic',s]),name:x=>x,mtPairText:x=>x,faceStatus:blank,availableVoices:k=>[{lang:k}],chosenVoice:(k,v)=>v[0],activeVoice:(k,v)=>v[0],matchesVoice:(k,v)=>k===v.lang,naturalSpeechRate:()=>1,playNativeVoice:(t,v,r,g,k)=>events.push([k,t,v.lang]),stopSpeech:()=>{c.faceCancelAudio();c.voiceGeneration++},mtUnlockListen:()=>({}),voiceExportModels:new Set(['sq','en']),Worker:class{terminate(){}},splitSpeech:t=>[t],voiceExportAsk:async(j,t)=>{events.push(['local',j.code,t]);return t},voiceExportWavJoin:x=>x,mtPlayBuffer:async()=>true,playbackTimer:null,activeUtterance:null,mtPopupHalt:blank,mtPopupPaint:blank,mtPopupOpen:()=>false,status:blank,advanceLive:blank});
+ const c=vm.createContext({$:element,faceVisible:true,left:'sq',right:'en',faceTexts:{left:'Përshëndetje',right:'Hello'},voiceGeneration:0,rec:null,localSession:null,document:{hidden:false},window:{},clearTimeout:()=>{c.timer=null},setTimeout:f=>{c.timer=f},faceMic:s=>events.push(['mic',s]),name:x=>x,mtPairText:x=>x,faceStatus:blank,voiceQuality:()=>3,voicePrefs:{},availableVoices:k=>[{lang:k}],chosenVoice:(k,v)=>v[0],activeVoice:(k,v)=>v[0],matchesVoice:(k,v)=>k===v.lang,naturalSpeechRate:()=>1,playNativeVoice:(t,v,r,g,k)=>events.push([k,t,v.lang]),stopSpeech:()=>{c.faceCancelAudio();c.voiceGeneration++},mtUnlockListen:()=>({}),voiceExportModels:new Set(['sq','en']),Worker:class{terminate(){}},splitSpeech:t=>[t],voiceExportAsk:async(j,t)=>{events.push(['local',j.code,t]);return t},voiceExportWavJoin:x=>x,mtPlayBuffer:async()=>true,playbackTimer:null,activeUtterance:null,mtPopupHalt:blank,mtPopupPaint:blank,mtPopupOpen:()=>false,status:blank,advanceLive:blank});
  vm.runInContext(part('var faceAudio','function markFaceDraft')+part('function finishSpeech','function playNativeVoice'),c);
  c.faceAutomatic=true;
  c.faceRead('right');assert.deepEqual(events.pop(),['en','Hello','en']);assert(!c.timer);
